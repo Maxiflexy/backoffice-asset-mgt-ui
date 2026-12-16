@@ -1,0 +1,255 @@
+.app-nav {
+  max-height: 100%;
+  padding-left: 0;
+  padding-right: 0;
+  overflow-x: hidden;
+}
+
+.side-nav {
+  background: transparent;
+}
+
+.logo {
+  background-color: inherit !important;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.logo-container {
+  width: 162px;
+  height: 40px;
+  overflow: hidden;
+  display: flex;
+  justify-content: flex-start;
+  transition: width 0.3s ease;
+  z-index: 1;
+}
+
+.logo-img {
+  width: 162px;
+  height: 40px;
+  min-width: 162px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  transition: justify-content 0.3s ease;
+}
+
+.menu-item-link .menu-label {
+  line-height: normal;
+  text-align: left;
+  font-family: 'Manrope', sans-serif;
+  font-size: 14px;
+  display: inline-block;
+  opacity: 1;
+  max-width: 200px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.3s ease, opacity 0.3s ease, margin 0.3s ease;
+}
+
+.menu-item-link .menu-item .menu-icon,
+.menu-item-link .menu-item .logout-icon {
+  height: 18px;
+  width: 18px;
+  font-size: 18px;
+  margin: 0 12px 0 0;
+  line-height: normal;
+  transition: margin 0.3s ease;
+}
+
+.profile-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.3s ease;
+}
+
+.profile-details {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.3s ease;
+}
+
+.user-info {
+  max-width: 200px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-width 0.3s ease, opacity 0.3s ease;
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+// Collapsed state styles
+.app-nav.collapsed {
+  .logo-container {
+    width: 40px;
+    margin-inline: auto;
+  }
+
+  .profile-container{
+
+  }
+
+  .mat-mdc-nav-list .mdc-list-item {
+    justify-content: center;
+    padding-inline: 0 !important;
+  }
+
+  .mat-mdc-nav-list a {
+    justify-content: center;
+  }
+
+  .menu-item {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .menu-item-link .menu-label {
+    max-width: 0;
+    opacity: 0;
+    margin: 0 !important;
+  }
+
+  .menu-item-link .menu-item .menu-icon {
+    margin: 0 !important;
+  }
+
+  .soon-badge {
+    display: none !important;
+  }
+
+
+  .profile-container {
+    flex-direction: column;
+    gap: 12px;
+    justify-content: center;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .profile-details {
+    gap: 0;
+    justify-content: center;
+  }
+
+  .user-info {
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+
+  .logout-btn {
+    margin: 0 !important;
+  }
+
+  .logout-btn {
+    .menu-label{
+      max-width: 0;
+      opacity: 0;
+      margin: 0 !important;
+    }
+  }
+}
+
+.menu-item-link.disabled {
+  color: #9c9c9c !important;
+}
+
+.hide {
+  display: none !important;
+}
+
+.mat-list-base .mdc-list-item {
+  font-size: 14px !important;
+}
+
+.mat-list-base .mdc-list-item,
+.mat-list-base .mat-list-option {
+  -webkit-tap-highlight-color: transparent;
+  width: 100%;
+  padding: 0 !important;
+  color: var(--grey);
+}
+
+.mat-mdc-nav-list a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 !important;
+  text-decoration: none;
+  transition: all linear 0.05s;
+  -webkit-transition: all linear 0.05s;
+  -moz-transition: all linear 0.05s;
+}
+
+.mat-divider {
+  margin: 20px 0;
+  border-top-color: #f2f3f3;
+}
+
+.mat-mdc-nav-list .mdc-list-item {
+  .menu-label {
+    color: var(--sidebar-text);
+  }
+
+  &.disabled {
+    color: gray !important;
+  }
+}
+
+.mat-mdc-nav-list .mdc-list-item:not(.logout):not(.disabled):hover,
+.mat-mdc-nav-list .mdc-list-item.list-item-active {
+  background-color: rgba(232, 171, 56, 0.08);
+  font-size: 14px;
+  font-weight: 600;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px !important;
+
+  .menu-label {
+    color: var(--primary);
+    font-weight: 600;
+  }
+}
+
+.nav-spacing {
+  height: 30px;
+}
+
+.mat-mdc-nav-list .mdc-list-item.disabled,
+.mat-mdc-nav-list .mdc-list-item.disabled:hover {
+  pointer-events: none;
+  cursor: auto;
+
+  .menu-label,
+  .menu-icon {
+    opacity: 0.6;
+  }
+}
+
+.soon-badge {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translate(-50%, -50%);
+  background-color: #ea3970;
+  color: white;
+  font-size: 0.6rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 14px;
+  z-index: 1;
+  filter: none;
+  line-height: 1.2;
+}

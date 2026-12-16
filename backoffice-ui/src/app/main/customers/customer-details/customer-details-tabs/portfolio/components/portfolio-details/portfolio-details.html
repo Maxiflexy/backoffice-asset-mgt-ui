@@ -1,0 +1,55 @@
+<app-custom-modal heading="Investment details">
+  <div body>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Investment Name</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ investment.productName || investment.investmentLabel || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Category</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ investment.productCategoryName || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Account Number</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ investment.accountNumber || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Units Held</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ investment.unitsHeld ?? '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Amount Invested</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ investment.depositAmount | currency: 'NGN' : 'symbol-narrow' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Current Investment Value</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ investment.accountBalance | currency: 'NGN' : 'symbol-narrow' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Interest Accrued</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ investment.totalInterestAccrued | currency: 'NGN' : 'symbol-narrow' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Annual Interest Rate</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ investment.annualInterestRate != null ? investment.annualInterestRate + '%' : '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Maturity Date</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ (investment.maturityDate | date: 'mediumDate') || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Status</p>
+      <span
+        class="status"
+        [class.success]="investment.accountStatus === 'ACTIVE'"
+        [class.pending]="investment.accountStatus === 'MATURED'"
+        [class.fail]="investment.accountStatus === 'CLOSED'"
+      >
+        <span></span>
+        {{ investment.accountStatus | titlecase }}
+      </span>
+    </div>
+  </div>
+  <div button class="w-full">
+    <app-custom-button text="Close" extraStyles="outline w-full" matDialogClose></app-custom-button>
+  </div>
+</app-custom-modal>

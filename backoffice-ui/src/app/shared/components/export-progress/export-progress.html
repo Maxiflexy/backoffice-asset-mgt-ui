@@ -1,0 +1,9 @@
+@if (dataService.exporting()) {
+  <div class="export-progress" role="status" aria-live="polite">
+    <div class="export-progress__spinner" aria-hidden="true"></div>
+    <div>
+      <p class="export-progress__title">Export in progress</p>
+      <p class="export-progress__subtitle">You can keep working while we prepare your file</p>
+    </div>
+  </div>
+}

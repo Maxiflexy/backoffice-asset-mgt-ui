@@ -1,0 +1,93 @@
+<div class="mt-8 bg-table-bg card" animate.enter="slide-in-left">
+  <app-filter-header searchPlaceholder="Search name, email, and customer ID" [selectOptions]="selectOptions"
+    (filterTransaction)="getTableDataByFilters($event)" (newItemEvent)="handleFilterByName($event)"
+    (fileSelected)="handleFileSelect()" [isAdvFilter]="true" [isExportable]="true" [dateRequired]="true"
+    [filterRequired]="true">
+  </app-filter-header>
+
+  <app-custom-table>
+    <thead thead>
+      <tr>
+        <th>User’s Full Name</th>
+        <th>Email Address</th>
+        <th>Role</th>
+        <th>Password Exp. Date</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody tbody>
+      @if (loadingData()) {
+      @for (i of [0, 1, 2]; track $index) {
+      <tr>
+        @for (item of [1,2,3,4,5,6]; track $index) {
+        <td>
+          <ngx-skeleton-loader animation="progress"
+            [theme]="{ 'border-radius': '4px', height: '20px', 'margin': '0' }"></ngx-skeleton-loader>
+        </td>
+        }
+      </tr>
+      }
+      } @else if (data && data.length > 0) {
+      @for (user of data; track $index) {
+      <tr>
+        <td>
+          {{ user.firstName || "--" }}&nbsp;{{ user.lastName || "--" }}
+        </td>
+        <td>{{user.email}}</td>
+        <td>{{user.roleName}}</td>
+        <td>
+          {{ (user.passwordExpiresAt | mdate : "YYYY-MM-DD") || "--" }}&nbsp;
+          <span>|</span>
+          {{ (user.passwordExpiresAt | mdate : "h:mm a") || "--" }}
+        </td>
+        <td>
+          <span class="status" [class.success]="user.isActive" [class.fail]="!user.isActive">
+            <span></span>
+            {{user.isActive ? "Active" : "Inactive"}}
+          </span>
+        </td>
+        <td class="flex">
+          <button (click)="viewUserDetails(user.id)" class="cursor-pointer">
+            <mat-icon class="theme-fill" svgIcon="eye" style="width: 16px; height: 16px"></mat-icon>
+          </button>
+            <button 
+            appFeatureDisplay [featureDisplay]="[permissions.MANAGE_BACKOFFICE_USER]" featureDisplayMode="ANY"
+ class="cursor-pointer !inline-block" [matMenuTriggerFor]="menu">
+          <mat-icon class="theme-fill" svgIcon="more" style="width: 16px; height: 16px; margin-left: 5px"></mat-icon>
+          </button>
+        </td>
+
+         <mat-menu #menu="matMenu" yPosition="below" xPosition="before">
+            <div class="flex flex-col">
+              @if (user.activated) {
+                <button
+                (click)="toggleUser(user)"
+                mat-menu-item
+                class="text-left text-color-text !border-b !border-input-border py-2 px-4"
+              >
+                <span class="font-primary text-sm">{{ user.isActive ? "Disable" : "Enable" }}</span>
+              </button>
+            }
+              <button (click)="deleteUser(user)" mat-menu-item class="text-left !text-danger py-2 px-4">
+                <span class="font-primary text-sm">Delete</span>
+              </button>
+            </div>
+          </mat-menu>
+      </tr>
+      }}@else {
+      <tr>
+        <td colspan="6">
+          <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </app-custom-table>
+  <div>
+    <app-pagination [element]="element" [start]="start" [end]="end" [total]="total"
+      [pageSize]="pageSize" [currentPage]="page + 1"
+      (changePage)="pageChanged($event)"></app-pagination>
+  </div>
+</div>

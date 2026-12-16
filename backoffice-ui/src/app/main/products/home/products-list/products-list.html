@@ -1,0 +1,153 @@
+<div class="mt-8 bg-table-bg card" animate.enter="slide-in-left">
+  <app-filter-header
+    searchPlaceholder="Search product name or code..."
+    [selectOptions]="selectOptions"
+    (newItemEvent)="handleFilterByName($event)"
+    (filterSelected)="getTransactionFilters($event)"
+    [isAdvFilter]="false"
+    [isExportable]="false"
+    [dateRequired]="false"
+    [filterRequired]="true"
+  >
+  </app-filter-header>
+
+  <app-custom-table>
+    <thead thead>
+      <tr>
+        <th>Product Name</th>
+        <th>Product Code</th>
+        <th>Product Category</th>
+        <th>Currency</th>
+        <th>Minim. Purchase Unit</th>
+        <th>Minim.Holding Period</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody tbody>
+      @if (loadingData()) {
+        @for (i of [0, 1, 2]; track $index) {
+          <tr>
+            <td colspan="8">
+              <ngx-skeleton-loader
+                animation="progress"
+                [theme]="{
+                  'border-radius': '4px',
+                  height: '50px',
+                  margin: '0',
+                  width: '100%',
+                  'background-color': 'var(--background)',
+                }"
+              ></ngx-skeleton-loader>
+            </td>
+          </tr>
+        }
+      } @else if (data && data.length > 0) {
+        @for (product of data; track $index) {
+          <tr>
+            <td>{{ product.name }}</td>
+            <td>{{ product.code }}</td>
+            <td>{{ categoryNames.get(product.productCategoryId) || '—' }}</td>
+            <td>{{ product.currency || '—' }}</td>
+            <td>{{ product.minimumPurchaseUnit || '—' }}</td>
+            <td>{{ holdingPeriodLabel(product) }}</td>
+            <td>
+              <span class="status" [class]="product.enabled ? 'success' : 'fail'">
+                <span></span>
+                {{ product.enabled ? 'Active' : 'Disabled' }}
+              </span>
+            </td>
+
+            <td class="flex">
+              <button (click)="viewProduct(product)" class="cursor-pointer">
+                <mat-icon
+                  class="theme-fill"
+                  svgIcon="eye"
+                  style="width: 16px; height: 16px"
+                ></mat-icon>
+              </button>
+              <button [matMenuTriggerFor]="menu" class="cursor-pointer">
+                <mat-icon
+                  class="theme-fill"
+                  svgIcon="more"
+                  style="width: 16px; height: 16px; margin-left: 5px"
+                ></mat-icon>
+              </button>
+
+              <mat-menu #menu="matMenu" yPosition="below" xPosition="before">
+                <button
+                  (click)="editProduct(product)"
+                  mat-menu-item
+                  class="text-left text-color-text py-2 px-4"
+                >
+                  <mat-icon svgIcon="edit" style="width: 16px; height: 16px"></mat-icon>
+                  <span class="font-primary text-sm">Edit product</span>
+                </button>
+                @if (product.isUnitBased || product.categoryClass === 'UNIT_BASED') {
+                  <button
+                    (click)="manageNavPricing(product)"
+                    mat-menu-item
+                    class="text-left text-color-text py-2 px-4"
+                  >
+                    <mat-icon svgIcon="calculator" style="width: 16px; height: 16px"></mat-icon>
+                    <span class="font-primary text-sm">Manage NAV pricing</span>
+                  </button>
+                }
+                <button
+                  (click)="useAsTemplate(product)"
+                  mat-menu-item
+                  class="text-left text-color-text py-2 px-4"
+                >
+                  <mat-icon svgIcon="layer" style="width: 16px; height: 16px"></mat-icon>
+
+                  <span class="font-primary text-sm">Use as a template</span>
+                </button>
+                <div
+                  (click)="toggleProductStatus(product)"
+                  mat-menu-item
+                  class="text-left text-color-text py-2 px-4"
+                >
+                  <mat-icon
+                    class="status-toggle-icon"
+                    [class.is-enable]="!product.enabled"
+                    [class.is-disable]="product.enabled"
+                    [svgIcon]="'warn'"
+                    style="width: 16px; height: 16px"
+                  ></mat-icon>
+
+                  <span
+                    class="font-primary text-sm"
+                    [class]="product.enabled ? 'text-[#dc2626]' : 'text-[#1aa551]'"
+                  >
+                    {{ product.enabled ? 'Disable' : 'Enable' }} product</span
+                  >
+                </div>
+              </mat-menu>
+            </td>
+          </tr>
+        }
+      } @else {
+        <tr>
+          <td colspan="7">
+            <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </app-custom-table>
+
+  @if (data && data.length > 0) {
+    <div>
+      <app-pagination
+        [element]="element"
+        [start]="start"
+        [end]="end"
+        [total]="total"
+        [pageSize]="pageSize"
+        [currentPage]="page + 1"
+        (changePage)="pageChanged($event)"
+      ></app-pagination>
+    </div>
+  }
+</div>

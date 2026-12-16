@@ -1,0 +1,19 @@
+<div>
+  <app-custom-back-button></app-custom-back-button>
+
+  <div class="mt-5">
+    <h3>Forgot password</h3>
+    <p class="subheading mt-6">Enter your email address below to reset your password.</p>
+
+    <form class="mt-8">
+      <div>
+        <label>Email address</label>
+        <app-custom-input placeholder="Enter your email" [control]="email"></app-custom-input>
+      </div>
+
+      <app-custom-button type="button" extraStyles="mt-8" text="Proceed"
+        [disabled]="email.invalid || authStore.initiatingForgotPassword()" [loading]="authStore.initiatingForgotPassword()"
+        (btnClicked)="proceed()"></app-custom-button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,40 @@
+<app-custom-modal heading="Assign user group">
+  <div body>
+    <div>
+      <form [formGroup]="form">
+        <div>
+          <label class="mb-2">User Groups</label>
+          <app-custom-input
+            placeholder="Enter name"
+            [control]="getControl('userGroup')"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label class="mb-2">Transaction limit</label>
+          <app-custom-input
+          type="number"
+            placeholder="eg. ₦1,000,000"
+            [control]="getControl('transactionLimit')"
+          ></app-custom-input>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div button class="flex gap-8 w-full justify-between">
+    <div class="flex-1">
+      <app-custom-button text="Cancel" extraStyles="outline" matDialogClose></app-custom-button>
+    </div>
+
+    <div class="flex-1">
+      <app-custom-button
+        extraStyles="w-full"
+        text="Create Group"
+        [disabled]="form.invalid || customerStore.creating()"
+        [loading]="customerStore.creating()"
+        (btnClicked)="proceed()"
+      ></app-custom-button>
+    </div>
+  </div>
+</app-custom-modal>

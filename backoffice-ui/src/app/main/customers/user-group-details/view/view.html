@@ -1,0 +1,100 @@
+<div class="flex items-center justify-between">
+  <app-custom-back-button
+    [data]="['Customer Management', userGroupDetails?.name || '']"
+  ></app-custom-back-button>
+
+  <div class="flex items-center gap-4">
+    <app-custom-button
+      icon="add"
+      text="Add customer"
+      extraStyles="!h-[35px]"
+      (btnClicked)="addCustomer()"
+    ></app-custom-button>
+  </div>
+</div>
+
+<div class="mt-8" animate.enter="slide-in-left">
+  @if (customerStore.loading()) {
+    <div class="bg-primary/8 !rounded-[16px] card mt-8">
+      <ngx-skeleton-loader
+        animation="progress"
+        [theme]="{ 'border-radius': '4px', height: '50px', margin: '0' }"
+      ></ngx-skeleton-loader>
+    </div>
+
+    <div class="bg-table-bg !rounded-[16px] card mt-8">
+      <ngx-skeleton-loader
+        animation="progress"
+        [theme]="{ 'border-radius': '4x', height: '50px', margin: '0' }"
+      ></ngx-skeleton-loader>
+    </div>
+  } @else {
+    <div class="bg-primary/8 !rounded-[16px] card mt-8">
+      <h4 class="!text-xl font-bold mt-1">{{ userGroupDetails?.name }}</h4>
+    </div>
+
+    <div class="bg-table-bg !rounded-[16px] card mt-8">
+      <p class="!text-sm">Transaction Limit</p>
+      <h4 class="!text-xl font-bold mt-1">
+        {{ userGroupDetails?.transactionLimit | currency: 'NGN' : 'symbol-narrow' }}
+      </h4>
+    </div>
+  }
+
+  <app-user-group-limits [groupId]="groupId"></app-user-group-limits>
+
+  <div class="mt-8 bg-table-bg card">
+    <app-filter-header
+      searchPlaceholder="Search name, email, and customer ID"
+      [selectOptions]="selectOptions"
+      (newItemEvent)="handleFilterByName($event)"
+   [isExportable]="false"
+   [isFilterable]="false"
+    >
+    </app-filter-header>
+
+    <app-custom-table>
+      <thead thead>
+        <tr>
+          <th>Customer ID</th>
+          <th>Customer Name</th>
+          <th>Email Address</th>
+          <th>Phone Number</th>
+          <th>Gender</th>
+        </tr>
+      </thead>
+      <tbody tbody>
+        @if (loadingData()) {
+          @for (i of [0, 1, 2]; track $index) {
+            <tr>
+              @for (item of [1, 2, 3, 4, 5, 6]; track $index) {
+                <td>
+                  <ngx-skeleton-loader
+                    animation="progress"
+                    [theme]="{ 'border-radius': '4px', height: '20px', margin: '0' }"
+                  ></ngx-skeleton-loader>
+                </td>
+              }
+            </tr>
+          }
+        } @else if (data && data.length > 0) {
+          @for (user of data; track $index) {
+            <tr>
+              <td>{{ user.customerId }}</td>
+              <td>{{ user.customerName }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.phoneNumber }}</td>
+              <td>{{ user.gender }}</td>
+            </tr>
+          }
+        } @else {
+          <tr>
+            <td colspan="6">
+              <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </app-custom-table>
+  </div>
+</div>

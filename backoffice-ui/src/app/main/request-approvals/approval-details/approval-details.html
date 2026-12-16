@@ -1,0 +1,227 @@
+<div animate.enter="slide-in-left">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <app-custom-back-button
+      [data]="['Request Approvals', 'Request Details']"
+    ></app-custom-back-button>
+
+    @if (
+      !requestApprovalStore.loading() &&
+      requestDetails &&
+      requestDetails.status == RequestStatus.NOT_TREATED
+    ) {
+      <div                 appFeatureDisplay [featureDisplay]="[permissions.MANAGE_APPROVAL_REQUEST]" featureDisplayMode="ANY"
+ class="!flex items-center gap-3 sm:gap-4 flex-wrap">
+        <app-custom-button
+          icon="warn"
+          text="Decline request"
+          extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[35px]"
+          (btnClicked)="decline()"
+        ></app-custom-button>
+        <app-custom-button
+          text="Approve request"
+          extraStyles="!h-[35px]"
+          (btnClicked)="approve()"
+        ></app-custom-button>
+      </div>
+    }
+  </div>
+
+  @if (requestApprovalStore.loading() && !requestApprovalStore.success()) {
+    <div class="mt-8 bg-primary/8 card">
+      <div class="">
+        <ngx-skeleton-loader
+          animation="progress"
+          [theme]="{
+            'border-radius': '4px',
+            height: '50px',
+            width: '100px',
+            margin: '0',
+          }"
+        ></ngx-skeleton-loader>
+      </div>
+
+      <div class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+        @for (item of [1, 2, 3, 4, 5]; track $index) {
+          <div>
+            <ngx-skeleton-loader
+              animation="progress"
+              [theme]="{
+                'border-radius': '4px',
+                height: '15px',
+                width: '100px',
+                margin: '0',
+              }"
+            ></ngx-skeleton-loader>
+            <ngx-skeleton-loader
+              animation="progress"
+              [theme]="{
+                'border-radius': '4px',
+                height: '20px',
+                width: '100px',
+                'margin-top': '10px',
+              }"
+            ></ngx-skeleton-loader>
+          </div>
+        }
+      </div>
+    </div>
+  } @else if (requestDetails) {
+    <div>
+      <!-- *******************
+                             Request Details
+                                                **********************-->
+
+      <div class="mt-8 bg-primary/8 card">
+        <div class="flex items-center gap-4">
+          <div>
+            <p class="!text-sm">Request Type</p>
+            <h5 class="!mb-1 !text-base break-words">{{ requestTypeLabel() }}</h5>
+            @if (requestDetails.description) {
+              <p class="!text-xs text-label break-words">{{ requestDetails.description }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div class="min-w-0">
+            <p class="!mb-2 !font-light !text-sm">Requester</p>
+            <p
+              class="!text-[13px] !font-semibold !text-heading truncate"
+              matTooltip="{{ requestDetails.requesterFullName }}"
+            >
+              {{ requestDetails.requesterFullName }}
+            </p>
+          </div>
+
+          <div class="min-w-0">
+            <p class="!mb-2 !font-light !text-sm">Requestor's Email address</p>
+            <p
+              class="!text-[13px] !font-semibold !text-heading break-all"
+              matTooltip="{{ requestDetails.requesterEmail }}"
+            >
+              {{ requestDetails.requesterEmail }}
+            </p>
+          </div>
+
+          <div class="min-w-0">
+            <p class="!mb-2 !font-light !text-sm">Request Date and Time</p>
+            <p class="!text-[13px] !font-semibold !text-heading">
+              {{ requestDetails.createdAt | date: 'd MMM, yyyy, h:mm a' }}
+            </p>
+          </div>
+
+          <div class="min-w-0">
+            <p class="!mb-2 !font-light !text-sm">Status</p>
+            <span
+              class="status"
+              [class.success]="requestDetails.status == RequestStatus.COMPLETED"
+              [class.pending]="
+                requestDetails.status == RequestStatus.NOT_TREATED ||
+                requestDetails.status == RequestStatus.EXECUTING
+              "
+              [class.fail]="
+                requestDetails.status == RequestStatus.DECLINED ||
+                requestDetails.status == RequestStatus.FAILED ||
+                requestDetails.status == RequestStatus.COMPLETED_WITH_ERROR
+              "
+            >
+              <span></span>
+              {{ requestDetails.status | removeUnderscore | titlecase }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- *******************
+                             Approver Details 
+                                                **********************-->
+      @if (requestDetails.status != RequestStatus.NOT_TREATED) {
+        <div class="mt-8 bg-primary/8 card">
+          <div class="flex items-center gap-4">
+            <div>
+              <p class="!text-sm">Approver Details</p>
+            </div>
+          </div>
+
+          <div class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div class="min-w-0">
+              <p class="!mb-2 !font-light !text-sm">Approver</p>
+              <p
+                class="!text-[13px] !font-semibold !text-heading truncate"
+                matTooltip="{{ requestDetails.approvalFullName }}"
+              >
+                {{ requestDetails.approvalFullName }}
+              </p>
+            </div>
+
+            <div class="min-w-0">
+              <p class="!mb-2 !font-light !text-sm">Approver’s Email address</p>
+              <p
+                class="!text-[13px] !font-semibold !text-heading break-all"
+                matTooltip="{{ requestDetails.approvalEmail }}"
+              >
+                {{ requestDetails.approvalEmail }}
+              </p>
+            </div>
+
+            <div class="min-w-0">
+              <p class="!mb-2 !font-light !text-sm">Reason</p>
+              <p
+                class="!text-[13px] !font-semibold !text-heading break-words"
+                matTooltip="{{ requestDetails.comment }}"
+              >
+                {{ requestDetails.comment || '--' }}
+              </p>
+            </div>
+
+            <div class="min-w-0">
+              <p class="!mb-2 !font-light !text-sm">Treated Date and Time</p>
+              <p class="!text-[13px] !font-semibold !text-heading">
+                {{ requestDetails.treatedAt | date: 'd MMM, yyyy, h:mm a' }}
+              </p>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- *******************
+                             Data to update / record to delete
+                                                **********************-->
+
+      <div class="mt-8 bg-primary/8 card">
+        <div class="flex items-center gap-4">
+          <div>
+            <p class="!text-sm">{{ isDeleteRequest() ? 'Record to be deleted' : 'Data to update' }}</p>
+          </div>
+        </div>
+
+        <div class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          @for (item of entries(); track item.key) {
+            <div class="min-w-0" [ngClass]="{ 'sm:col-span-2': !!item.lines }">
+              <p class="!mb-2 !font-light !text-sm">{{ item.label }}</p>
+              @if (item.lines) {
+                <div class="!text-[13px] !font-semibold !text-heading break-words">
+                  @for (line of item.lines; track $index) {
+                    <p class="whitespace-pre-wrap">{{ line }}</p>
+                  }
+                </div>
+              } @else {
+                <p class="!text-[13px] !font-semibold !text-heading break-words" [title]="item.value">
+                  {{ item.value }}
+                </p>
+              }
+            </div>
+          } @empty {
+            <p class="!text-[13px] text-label">No additional data was submitted with this request.</p>
+          }
+          @if (loadingTarget()) {
+            <ngx-skeleton-loader
+              animation="progress"
+              [theme]="{ 'border-radius': '4px', height: '20px', width: '140px', margin: '0' }"
+            ></ngx-skeleton-loader>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

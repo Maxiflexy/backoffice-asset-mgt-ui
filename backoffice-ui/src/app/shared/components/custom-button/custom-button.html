@@ -1,0 +1,26 @@
+<button
+  (click)="onButtonClicked()"
+  [type]="type"
+  [disabled]="disabled || loading"
+  [style.width]="[width]"
+  class="text-secondary w-full block px-4 text-sm transition duration-300 ease-in-out border-0 cursor-pointer outline-0 bg-btn-primary rounded-[32px] h-[47px] disabled:text-white disabled:bg-[#8F8C89] disabled:cursor-not-allowed {{
+    extraStyles
+  }}"
+>
+  <div class="inline-flex items-center justify-center gap-1">
+    @if (!loading && icon) {
+    <mat-icon   [svgIcon]="icon" style="width: 18px; height: 18px"></mat-icon>
+    }
+    @if (!loading) {
+    <span class="{{ textColor }}"> {{ text }}</span>
+    }
+  </div>
+  @if (loading) {
+  <div class="lds-ring">
+    <div></div>
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+  }
+</button>

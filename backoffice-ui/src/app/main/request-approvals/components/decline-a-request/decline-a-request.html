@@ -1,0 +1,27 @@
+<div class="py-[40px] px-[20px] bg-modal-bg">
+  <div class="flex flex-col gap-1">
+    <button
+      matDialogClose
+      class="px-3 pt-1 border border-sidebar-text rounded-lg self-end cursor-pointer"
+    >
+      <mat-icon class="!theme-stroke" svgIcon="close" style="width: 10px"></mat-icon>
+    </button>
+    <h3 class="!text-[16px] !font-medium">Decline request</h3>
+  </div>
+
+  <div class="mt-8">
+    <form>
+      <div>
+        <label>Reason for decline</label>
+        <app-custom-input type="textarea" placeholder="Enter reason here" [control]="reason"></app-custom-input>
+      </div>
+    </form>
+    <app-custom-button
+      text="Continue"
+      extraStyles="mt-4"
+      [disabled]="!reason.value"
+      [loading]="requestApprovalStore.declining()"
+      (btnClicked)="declineRequest()"
+    ></app-custom-button>
+  </div>
+</div>

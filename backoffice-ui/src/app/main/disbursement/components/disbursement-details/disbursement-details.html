@@ -1,0 +1,98 @@
+<app-custom-modal heading="Disbursement Approvals Details">
+  <div body>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Transaction ID</p>
+      <p class="!text-sm !text-sidebar-text">{{ disbursement.customerTransactionHistoryId }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs text-nowrap">Customer Name</p>
+      <p class="!text-sm !text-sidebar-text text-right">
+        {{ disbursement.customerFullName }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Destination Bank</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ disbursement.destinationBankName }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Destination Account Number</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ disbursement.destinationAccountNumber }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Destination Account Name</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ disbursement.destinationAccountName }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Amount</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ disbursement.amount | currency: disbursement.currency : 'symbol-narrow' }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Narration</p>
+      <p class="!text-sm !text-sidebar-text">{{ disbursement.narration }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Status</p>
+      <span
+        class="status"
+        [class.pending]="disbursement.disbursementRequestStatus === 'PENDING'"
+        [class.success]="disbursement.disbursementRequestStatus === 'APPROVED'"
+        [class.fail]="disbursement.disbursementRequestStatus === 'REJECTED'"
+      >
+        <span></span>
+        {{ disbursement.disbursementRequestStatus | titlecase }}
+      </span>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Requested Date</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ disbursement.createdAt | mdate: 'YYYY-MM-DD, h:mm a' }}
+      </p>
+    </div>
+
+    @if (disbursement.disbursementRequestStatus === 'REJECTED') {
+      <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+        <p class="!text-xs">Comment</p>
+        <p class="!text-sm !text-sidebar-text">{{ disbursement.comment }}</p>
+      </div>
+    }
+  </div>
+  @if (disbursement.disbursementRequestStatus === 'PENDING') {
+    <div button class="flex gap-8 w-full justify-between">
+      <div class="flex-1">
+        <app-custom-button
+          text="Decline"
+          extraStyles="outline"
+          [loading]="disbursementStore.toggling() && !request()?.disbursementApproved"
+          [disabled]="disbursementStore.toggling()"
+          (btnClicked)="decline()"
+        ></app-custom-button>
+      </div>
+
+      <div class="flex-1">
+        <app-custom-button
+          extraStyles="w-full"
+          text="Approve"
+          [loading]="disbursementStore.toggling() && request()?.disbursementApproved!"
+          [disabled]="disbursementStore.toggling()"
+          (btnClicked)="approve()"
+        ></app-custom-button>
+      </div>
+    </div>
+  }
+</app-custom-modal>

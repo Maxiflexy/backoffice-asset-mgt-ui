@@ -1,0 +1,36 @@
+<div class="theme-toggler-container">
+  <div class="segmented-control">
+    <!-- Sliding active indicator -->
+    <div class="active-indicator" [class]="currentTheme()"></div>
+    
+    <button 
+      class="control-btn" 
+      [class.active]="currentTheme() === 'light'"
+      (click)="setTheme('light')"
+      title="Light Mode"
+    >
+      <span class="material-icons-outlined">light_mode</span>
+      <span class="btn-text">Light</span>
+    </button>
+    
+    <button 
+      class="control-btn" 
+      [class.active]="currentTheme() === 'system'"
+      (click)="setTheme('system')"
+      title="System Preference"
+    >
+      <span class="material-icons-outlined">settings_brightness</span>
+      <span class="btn-text">System</span>
+    </button>
+    
+    <button 
+      class="control-btn" 
+      [class.active]="currentTheme() === 'dark'"
+      (click)="setTheme('dark')"
+      title="Dark Mode"
+    >
+      <span class="material-icons-outlined">dark_mode</span>
+      <span class="btn-text">Dark</span>
+    </button>
+  </div>
+</div>

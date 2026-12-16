@@ -1,0 +1,1191 @@
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+@use '@angular/material' as mat;
+@reference './tailwind.css';
+
+:root {
+  --danger: #dc2626;
+  --accent: 220, 20, 20;
+  --success: #22c55e;
+  --dark: #f8fafc;
+  --gray: #282726;
+
+  color-scheme: light;
+  --primary: #e8ab38;
+  --secondary: #f3f4f6;
+  --background: #fffdf7;
+  --label: #4b5563;
+  --value: #111827;
+  --heading: #111827;
+  --subheading: #4b5563;
+  --input-bg: #ffffff;
+  --input-border: #e5e6eb;
+  --input-placeholder: #8f8c89;
+  --input-text: #111110;
+  --btn-primary: #111110;
+  --modal-bg: #ffffff;
+  --modal-overlay: rgba(252, 214, 113, 0.3);
+  --sidebar-text: #282726;
+  --main-border: #dcdad6;
+  --table-bg: rgba(232, 171, 56, 0.08);
+  --icon-color: #111827;
+  --text-color: #111827;
+}
+
+.dark {
+  color-scheme: dark;
+  --primary: #e8ab38;
+  --secondary: #282726;
+  --background: #111110;
+  --label: #8f8c89;
+  --value: #f3f4f6;
+  --heading: #dcdad6;
+  --subheading: #8f8c89;
+  --input-bg: #282726;
+  --input-border: #474644;
+  --input-placeholder: #8f8c89;
+  --input-text: #b5b2ae;
+  --btn-primary: #e8ab38;
+  --modal-bg: #282726;
+  --modal-overlay: rgba(17, 17, 16, 0.3);
+  --sidebar-text: #ffffff;
+  --main-border: #282726;
+  --table-bg: #282726;
+  --table-text: #dcdad6;
+  --icon-color: #ffffff;
+  --text-color: #ffffff;
+}
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: 'Manrope, Roboto',
+      density: 0,
+    )
+  );
+}
+
+body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  background-color: var(--background) !important;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  // Reset the user agent margin.
+  margin: 0;
+  height: 100%;
+}
+
+/* Width */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 10px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Thumb */
+::-webkit-scrollbar-thumb {
+  background: var(--background);
+  border-radius: 999px;
+  border: 1px solid transparent !important;
+  background-clip: content-box;
+}
+
+/* Hover */
+::-webkit-scrollbar-thumb:hover {
+  background: var(--background);
+  background-clip: content-box;
+}
+
+/* You can add global styles to this file, and also import other style files */
+
+// typo
+
+h1 {
+  @apply text-[56px] font-semibold text-heading;
+}
+
+h2 {
+  @apply text-[40px] font-semibold text-heading;
+}
+
+h3 {
+  @apply text-[30px] font-bold text-heading;
+}
+
+h4 {
+  @apply text-[24px] font-semibold text-heading;
+}
+
+h5 {
+  @apply text-[18px] font-semibold text-heading;
+}
+
+p {
+  @apply text-[16px] font-normal text-subheading;
+}
+
+.subheading,
+label {
+  @apply text-[14px] font-light text-label inline-block;
+}
+
+// =====================================================================================================
+//  * // customInput
+// =====================================================================================================
+app-custom-input,
+app-custom-tag-input,
+app-custom-ticket-input,
+app-filter-header {
+  .input {
+    @apply block relative bg-input-bg rounded-[10px] w-full py-1.5 px-3 mt-2 text-input-text text-sm placeholder-input-placeholder border border-input-border h-[42px] transition duration-500 outline-0  font-normal focus:border-primary focus:shadow-[0_0_0_4px_var(--secondary)] focus:ring-0;
+  }
+
+  .input.hasError {
+    @apply border border-danger shadow shadow-red-100;
+  }
+
+  .input.no-error {
+    @apply border border-[#DDE2E5];
+  }
+
+  input:disabled,
+  input:read-only {
+    @apply bg-transparent text-[#9EA3AE] border-[#E5E6EB];
+  }
+
+  .country-selector {
+    @apply border-solid border-y-0 border-l-0 border-r border-r-[#D0D5DD];
+
+    &-code,
+    &-flag {
+      @apply align-middle;
+    }
+    .input svg,
+    .input svg path {
+      stroke: var(--sidebar-text) !important;
+      transition: all 0.3s ease-in-out;
+    }
+  }
+}
+
+// =====================================================================================================
+//  * ngx-otp-input
+// =====================================================================================================
+.ngx-otp-input-box {
+  border-radius: 12px !important;
+  height: 60px !important;
+  width: 60px !important;
+
+  background-color: var(--input-bg) !important;
+  border-color: var(--input-placeholder) !important;
+  color: var(--input-text) !important;
+  font-size: 32px !important;
+  font-weight: 600 !important;
+}
+
+.ngx-otp-input-active {
+  border: 3px solid #faeed7 !important;
+}
+
+// mat-side nav
+.mat-mdc-list-item-interactive::before {
+  background-color: transparent !important;
+}
+
+// =====================================================================================================
+//  * // Navigation SVG color state
+// =====================================================================================================
+
+/* SVG natural state */
+mat-list-item .menu-icon svg,
+mat-list-item .menu-icon svg path {
+  fill: var(--sidebar-text) !important;
+  transition: all 0.3s ease-in-out;
+}
+
+/* Svg Active state */
+.list-item-active .menu-icon svg,
+.list-item-active .menu-icon svg path {
+  fill: var(--primary) !important;
+  transition: all 0.3s ease-in-out;
+}
+
+/* Hover state */
+mat-list-item:not(.list-item-active):hover .menu-icon svg,
+mat-list-item:not(.list-item-active):hover .menu-icon svg path {
+  fill: var(--primary) !important;
+  transition: all 0.3s ease-in-out;
+}
+
+/* Header component Icon Color */
+.header svg,
+.header svg path {
+  stroke: var(--sidebar-text) !important;
+  // fill: var(--sidebar-text) !important;
+  transition: all 0.3s ease-in-out;
+}
+
+// =====================================================================================================
+//  * // MAT FORM FIELD
+// =====================================================================================================
+
+/* Form Field base reset */
+.mat-mdc-form-field {
+  margin-bottom: 0;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px !important;
+  width: 100%;
+}
+
+/* Error message styling */
+.mat-mdc-form-field .mat-mdc-form-field-error {
+  margin-top: 9px;
+  font-size: 83% !important;
+}
+
+/* Input and select color */
+.mat-mdc-form-field input,
+.mat-mdc-form-field select {
+  color: var(--input-text) !important;
+}
+
+// height, background color and border-radius
+.mdc-text-field--outlined,
+.mat-mdc-form-field-flex,
+.mat-mdc-form-field-infix {
+  --mat-form-field-container-height: 45px !important;
+  --mdc-outlined-text-field-container-shape: 12px !important;
+  height: var(--mat-form-field-container-height);
+  background: var(--input-bg);
+  color: var(--input-text) !important;
+}
+
+.mat-mdc-text-field-wrapper.mdc-text-field--outlined .mat-mdc-form-field-infix {
+  padding-top: 10px;
+  padding-bottom: 16px;
+  background-color: transparent;
+}
+
+.mat-mdc-form-field-subscript-wrapper {
+  display: none !important;
+}
+
+/* Hover effects */
+.mat-mdc-form-field:hover .mdc-notched-outline {
+  border-color: var(--primary) !important;
+  border-radius: 10px !important;
+}
+
+/* Prefix/Suffix position */
+.mat-mdc-form-field .mat-mdc-form-field-prefix,
+.mat-mdc-form-field .mat-mdc-form-field-suffix {
+  top: 0 !important;
+}
+
+/* Label (floating) adjustments */
+.mat-mdc-form-field .mdc-floating-label {
+  top: -15px;
+  transform: translateY(-0.59375em) scale(0.75) !important;
+}
+
+/* Input padding */
+.mat-mdc-text-field-wrapper {
+  padding: 0.35rem 0.35rem 0.9rem 0.35rem;
+  line-height: 1.5;
+  color: #9ea3ae;
+}
+
+/* Focus state outline */
+.mat-mdc-form-field.mdc-text-field--focused .mdc-notched-outline {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+/* Outline border width */
+.mat-mdc-form-field .mdc-notched-outline__leading,
+.mat-mdc-form-field .mdc-notched-outline__notch,
+.mat-mdc-form-field .mdc-notched-outline__trailing {
+  border-width: 1px !important;
+}
+
+/* Border radius for Mat Select - Right*/
+.mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__leading,
+.mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__notch,
+.mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__trailing {
+  border-color: var(--input-border) !important;
+
+  border-top-right-radius: 10px !important;
+  border-bottom-right-radius: 10px !important;
+}
+
+/* Border radius for Mat Select -Left*/
+.mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__leading {
+  border-color: var(--input-border) !important;
+
+  border-top-right-radius: 0px !important;
+  border-bottom-right-radius: 0px !important;
+
+  border-top-left-radius: 10px !important;
+  border-bottom-left-radius: 10px !important;
+}
+
+/* Change the border hover color */
+.mdc-text-field--outlined:not(.mdc-text-field--disabled):not(.mdc-text-field--focused):hover
+  .mdc-notched-outline
+  .mdc-notched-outline__leading,
+.mdc-text-field--outlined:not(.mdc-text-field--disabled):not(.mdc-text-field--focused):hover
+  .mdc-notched-outline
+  .mdc-notched-outline__notch,
+.mdc-text-field--outlined:not(.mdc-text-field--disabled):not(.mdc-text-field--focused):hover
+  .mdc-notched-outline
+  .mdc-notched-outline__trailing {
+  border-color: var(--primary) !important;
+}
+
+/* Change the border focused color */
+.mdc-text-field--outlined:not(.mdc-text-field--disabled).mdc-text-field--focused
+  .mdc-notched-outline__leading,
+.mdc-text-field--outlined:not(.mdc-text-field--disabled).mdc-text-field--focused
+  .mdc-notched-outline__notch,
+.mdc-text-field--outlined:not(.mdc-text-field--disabled).mdc-text-field--focused
+  .mdc-notched-outline__trailing {
+  border-color: var(--primary) !important;
+}
+
+/* Remove internal wrapper padding/margin */
+.mat-mdc-form-field .mat-mdc-form-field-wrapper {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Select arrow */
+.mat-mdc-select-arrow {
+  transform: translateY(-10%);
+}
+
+/* Option text styling */
+.mat-mdc-option .mat-mdc-option-text {
+  font-family: 'Montserrat', sans-serif;
+  display: flex !important;
+  align-items: center;
+}
+
+.mat-mdc-option .mat-mdc-option-text small {
+  font-size: 12px !important;
+  color: #000;
+}
+
+/* Selected option color */
+.mat-mdc-option.mat-mdc-option-active:not(.mdc-list-item--disabled),
+.mat-mdc-option.mat-mdc-option-selected:not(.mdc-list-item--disabled) {
+  color: var(--primary);
+  font-size: 12px !important;
+}
+
+/* Selected placeholder color */
+.mat-mdc-select-placeholder {
+  font-size: 12px !important;
+  color: var(--input-text) !important;
+}
+
+/* Selected value color */
+.mat-mdc-select-value-text {
+  font-size: 12px !important;
+  color: var(--input-text) !important;
+}
+
+/* Selected option font size */
+.mat-mdc-option.mdc-list-item {
+  padding: 0 8px !important;
+  font-size: 12px !important;
+}
+
+.mat-mdc-select-arrow svg {
+  display: none;
+}
+
+// =====================================================================================================
+//  * MAT MENU
+// =====================================================================================================
+.mat-mdc-menu-panel {
+  margin-top: 5px;
+  border-radius: 12px !important;
+  background-color: var(--input-bg) !important;
+}
+
+.mat-mdc-menu-item {
+  color: var(--input-text) !important;
+
+  svg,
+  svg path {
+    stroke: var(--input-text) !important;
+    transition: all 0.3s ease-in-out;
+  }
+}
+
+/**
+* Mat menu classes
+**/
+//.mat-mdc-menu-content{}
+//.mat-mdc-menu-item {}
+//.mat-mdc-menu-item-text {}
+
+/**
+* Enable/Disable product action keeps its own colours instead of the
+* theme-driven menu icon colour. Scoped to its own class so every other
+* menu icon still follows the rule above.
+**/
+.mat-mdc-menu-item .status-toggle-icon svg,
+.mat-mdc-menu-item .status-toggle-icon svg path {
+  stroke: none !important;
+  transition: all 0.3s ease-in-out;
+}
+
+.mat-mdc-menu-item .status-toggle-icon.is-enable svg path {
+  fill: #1aa551 !important;
+}
+
+.mat-mdc-menu-item .status-toggle-icon.is-disable svg path {
+  fill: #dc2626 !important;
+}
+
+// .agency.mat-mdc-menu-content,
+// .mat-mdc-menu-content .mat-mdc-menu-item .mat-mdc-menu-item-text {
+//   width: 150px !important;
+// }
+
+// =====================================================================================================
+//  * MAT DIALOG
+// =====================================================================================================
+
+/* Opening From Right Side */
+.custom-dialog .mat-mdc-dialog-container {
+  animation: slideInRight 400ms ease forwards;
+}
+
+.mdc-dialog__surface {
+  background-color: var(--modal-bg) !important;
+}
+
+.custom-dialog .mdc-dialog__surface {
+  border-radius: 1px;
+  width: 460px;
+  height: auto;
+  box-shadow: 0px 16px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.backdropBackground {
+  background: var(--modal-overlay);
+  backdrop-filter: blur(5px);
+}
+
+// =====================================================================================================
+//  * MAT SNACKBAR
+// =====================================================================================================
+
+.cdk-overlay-pane:has(.mat-mdc-snack-bar-container) {
+  pointer-events: none !important;
+}
+
+.mat-mdc-snack-bar-container {
+  pointer-events: auto;
+  margin: 16px !important;
+  max-width: min(420px, calc(100vw - 32px)) !important;
+
+  .mdc-snackbar__surface {
+    background: var(--modal-bg) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--input-border);
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(17, 17, 16, 0.12) !important;
+    padding: 12px 16px !important;
+    min-width: 0 !important;
+  }
+
+  .mat-mdc-snack-bar-label,
+  .mdc-snackbar__label {
+    padding: 0 !important;
+  }
+}
+
+.success-snackbar .mdc-snackbar__surface,
+.error-snackbar .mdc-snackbar__surface {
+  background: var(--modal-bg) !important;
+}
+
+// =====================================================================================================
+//  * MAT CHECKBOX
+// =====================================================================================================
+
+.mat-mdc-checkbox:not(.mat-mdc-checkbox-disabled) .mdc-checkbox__background {
+  border-color: var(--btn-primary) !important;
+}
+
+.mat-mdc-checkbox.mat-mdc-checkbox-disabled .mdc-checkbox__background {
+  border-color: #9e9e9e !important;
+  // border: 0px !important;
+}
+
+.mat-mdc-checkbox.mat-mdc-checkbox-checked:not(.mat-mdc-checkbox-disabled)
+  .mdc-checkbox__background {
+  background-color: var(--btn-primary) !important;
+  border-color: var(--btn-primary) !important;
+}
+
+.mat-mdc-checkbox .mdc-checkbox.mdc-checkbox--disabled .mdc-checkbox__background {
+  background-color: #9e9e9e !important;
+  border-color: #9e9e9e !important;
+}
+
+// =====================================================================================================
+//  * MAT SLIDE TOGGLE
+// =====================================================================================================
+
+/** active background color **/
+.mdc-switch--selected .mdc-switch__track::after {
+  background-color: var(--success) !important;
+}
+
+/** white background on inactive slide toggle **/
+.mdc-switch.mdc-switch--unselected:enabled .mdc-switch__handle::after {
+  background: #ffffff !important;
+}
+
+/** inactive background color **/
+.mdc-switch--unselected .mdc-switch__track::before {
+  background-color: #dcdad6 !important;
+  border: 0px;
+}
+
+/** slide toggle height and width **/
+.mat-mdc-slide-toggle .mdc-switch__track {
+  height: 24px;
+  border-radius: 12px;
+}
+
+/** slide toggle icon **/
+.mdc-switch__icon {
+  opacity: 0 !important;
+}
+
+/** slide toggle ripple **/
+.mdc-switch__ripple {
+  display: none !important;
+}
+
+/** slide toggle handle **/
+.mat-mdc-slide-toggle .mdc-switch__handle:has(.mdc-switch__icons) {
+  height: 20px !important;
+  width: 20px !important;
+}
+
+// .ngx-mat-tel-input-container {
+//   height: 100%;
+
+//   input[type="tel"] {
+//     padding-top: 6px !important;
+//   }
+
+//   .country-selector {
+//     opacity: 1 !important;
+//   }
+// }
+
+// =====================================================================================================
+//  * NGX Material Intl Tel Input Styles
+// =====================================================================================================
+
+ngx-material-intl-tel-input {
+  --mat-filled-tel-form-background: var(--input-bg);
+  --mat-filled-tel-form-outline-color: var(--input-border);
+  --mat-filled-tel-form-container-shape: 10px;
+  --mat-filled-tel-form-outline-width: 1px;
+  // --mat-filled-tel-form-focus-outline-color: var(--primary);
+  --mat-filled-tel-form-focus-background: var(--input-bg);
+  --mat-filled-tel-form-hover-background: var(--input-bg);
+
+  // Hide ngx-material-intl-tel-input main-label
+  .main-label {
+    display: none;
+  }
+
+  mat-hint {
+    display: none;
+  }
+
+  // padding for county dropdown
+  .mdc-text-field--outlined .mat-mdc-form-field-infix,
+  .mdc-text-field--no-label .mat-mdc-form-field-infix {
+    padding-top: 10px !important;
+    padding-left: 10px;
+  }
+
+  // padding for number field
+  .mdc-text-field--no-label:not(.mdc-text-field--textarea)
+    .mat-mdc-form-field-input-control.mdc-text-field__input,
+  .mat-mdc-text-field-wrapper .mat-mdc-form-field-input-control {
+    padding-top: 3px;
+  }
+
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+
+  .tel-form {
+    transition:
+      border-color 0.5s,
+      box-shadow 0.5s !important;
+    border: 1px solid var(--input-border) !important;
+    border-radius: 10px !important;
+    background-color: var(--input-bg) !important;
+
+    &:focus-within,
+    &.is-focused {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 4px var(--secondary) !important;
+    }
+  }
+
+  &.hasError {
+    .tel-form {
+      border-color: var(--danger) !important;
+      box-shadow:
+        0 0 0 1px var(--danger),
+        0 0 4px rgba(220, 38, 38, 0.2) !important;
+    }
+  }
+}
+
+// =====================================================================================================
+//  * General Styles
+// =====================================================================================================
+.card {
+  border-radius: 12px;
+  padding: 24px;
+
+  @media (max-width: 640px) {
+    padding: 16px;
+  }
+}
+
+.outline {
+  border: 1px solid var(--sidebar-text) !important;
+  color: var(--sidebar-text) !important;
+  background-color: transparent !important;
+}
+
+.status {
+  padding: 2px 6px;
+  text-align: center;
+  border-radius: 6px;
+  font-size: 12px !important;
+
+  span {
+    height: 6px;
+    width: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 3px;
+    margin-bottom: 2px;
+  }
+}
+
+.success {
+  background-color: rgba(21, 128, 61, 0.1);
+  display: inline-block;
+  color: #1aa551;
+  span {
+    background-color: #1aa551;
+  }
+}
+
+.pending {
+  background-color: rgba(232, 171, 56, 0.08);
+  display: inline-block;
+  color: var(--primary);
+  span {
+    background-color: var(--primary);
+  }
+}
+
+.fail {
+  background-color: rgba(220, 38, 38, 0.1);
+  display: inline-block;
+  color: var(--danger);
+  span {
+    background-color: var(--danger);
+  }
+}
+
+.theme-stroke {
+  svg,
+  svg path {
+    stroke: var(--icon-color) !important;
+    transition: all 0.3s ease-in-out;
+  }
+}
+
+.theme-fill {
+  svg,
+  svg path {
+    fill: var(--icon-color) !important;
+    transition: all 0.3s ease-in-out;
+  }
+}
+
+ngx-skeleton-loader {
+  display: block;
+  width: 100%;
+
+  .skeleton-loader.progress {
+    background-color: var(--background) !important;
+  }
+}
+
+// =====================================================================================================
+//  * Custom table
+// =====================================================================================================
+
+.table-responsive {
+  overflow-x: auto;
+  min-height: 0.01%;
+}
+
+@media screen and (max-width: 767px) {
+  .table-responsive {
+    width: 100%;
+    margin-bottom: 15px;
+    overflow-y: hidden;
+    -ms-overflow-style: -ms-autohiding-scrollbar;
+  }
+
+  .table-responsive > .table {
+    margin-bottom: 0;
+  }
+
+  .table-responsive > .table > thead > tr > th,
+  .table-responsive > .table > thead > tr > td,
+  .table-responsive > .table > tbody > tr > th,
+  .table-responsive > .table > tbody > tr > td,
+  .table-responsive > .table > tfoot > tr > th,
+  .table-responsive > .table > tfoot > tr > td {
+    white-space: nowrap;
+  }
+
+  .table-responsive > .table-bordered {
+    border: 0;
+  }
+
+  .table-responsive > .table-bordered > thead > tr > th:first-child,
+  .table-responsive > .table-bordered > thead > tr > td:first-child,
+  .table-responsive > .table-bordered > tbody > tr > th:first-child,
+  .table-responsive > .table-bordered > tbody > tr > td:first-child,
+  .table-responsive > .table-bordered > tfoot > tr > th:first-child,
+  .table-responsive > .table-bordered > tfoot > tr > td:first-child {
+    border-left: 0;
+  }
+
+  .table-responsive > .table-bordered > thead > tr > th:last-child,
+  .table-responsive > .table-bordered > thead > tr > td:last-child,
+  .table-responsive > .table-bordered > tbody > tr > th:last-child,
+  .table-responsive > .table-bordered > tbody > tr > td:last-child,
+  .table-responsive > .table-bordered > tfoot > tr > th:last-child,
+  .table-responsive > .table-bordered > tfoot > tr > td:last-child {
+    border-right: 0;
+  }
+
+  .table-responsive > .table-bordered > tbody > tr:last-child > th,
+  .table-responsive > .table-bordered > tbody > tr:last-child > td,
+  .table-responsive > .table-bordered > tfoot > tr:last-child > th,
+  .table-responsive > .table-bordered > tfoot > tr:last-child > td {
+    border-bottom: 0;
+  }
+}
+
+.table > :not(caption) > * > * {
+  border-bottom-width: 0px !important ;
+}
+
+th {
+  text-align: left;
+}
+
+.table {
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 20px;
+}
+
+.table-control {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.table-sticky {
+  background-color: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 0;
+}
+
+tbody {
+  display: table-row-group;
+  vertical-align: middle;
+  border-color: inherit;
+}
+
+td {
+  display: table-cell;
+  vertical-align: inherit;
+}
+
+.table > thead > tr > th,
+.table > thead > tr > td,
+.table > tbody > tr > th,
+.table > tbody > tr > td,
+.table > tfoot > tr > th,
+.table > tfoot > tr > td {
+  padding-inline: 8px;
+  line-height: 1.428571429;
+  vertical-align: top;
+}
+
+.table > thead > tr {
+  background: transparent;
+  font-weight: 500;
+  border-bottom: 1px solid var(--input-border) !important;
+}
+
+.table > thead > tr > th {
+  color: var(--sidebar-text) !important;
+  font-size: 13px !important;
+
+  @media screen and (min-width: 760px) {
+    font-size: 0.89rem;
+  }
+}
+
+tr {
+  display: table-row;
+  vertical-align: inherit;
+  border-color: inherit;
+}
+
+.table > thead > tr > th {
+  border: none;
+  background-color: transparent;
+  font-weight: normal;
+  text-transform: capitalize;
+}
+
+.table > thead > tr > th:first-child,
+.table > tbody > tr > td:first-child {
+  padding-left: 10px;
+}
+
+.table > tbody > tr > td,
+.table > thead > tr > th {
+  background: transparent;
+  padding-inline: 10px;
+  min-width: 80px;
+  text-overflow: ellipsis;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+.table > tbody > tr > td.button {
+  padding-top: 13px;
+  padding-bottom: 0px;
+  width: 10px !important;
+  padding-left: 25px;
+  min-width: 0px;
+}
+
+.table > tbody > tr > td.col-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 250px;
+}
+
+.table > tbody > tr > td.col-btn {
+  width: 20px !important;
+  padding-left: 10px !important;
+  min-width: 20px !important;
+}
+
+table.mat-calendar-table {
+  tr td.mat-calendar-body-label,
+  td.mat-calendar-body-cell-container {
+    font-size: 13px !important;
+  }
+}
+
+table.custom-table {
+  /** Setting border of table header and row to none*/
+  th,
+  tr {
+    border: none !important;
+  }
+
+  /** Setting table header style */
+  th {
+    font-family: 'Manrope';
+    font-weight: 600 !important;
+    color: var(--sidebar-text) !important;
+
+    &:first-child {
+      // border-top-left-radius: 0.6rem !important;
+    }
+
+    &:last-child {
+      // border-top-right-radius: 0.6rem !important;
+    }
+  }
+
+  /** Setting paddings and line height to table header and table data */
+  th,
+  td {
+    padding: 10px 20px !important;
+  }
+
+  /** Table data color */
+  td {
+    color: var(--table-text) !important;
+    vertical-align: middle !important;
+  }
+
+  /** Setting border bottom to table body row(s) */
+  tbody {
+    tr {
+      border-bottom: 1px solid var(--input-border) !important;
+    }
+  }
+  thead {
+    tr {
+      border-bottom: 1px solid var(--input-border) !important;
+    }
+  }
+
+  .view-btn {
+    color: #1c1c1e;
+    text-decoration: underline;
+
+    &:hover {
+      color: var(--primary);
+    }
+  }
+
+  /** Setting Mat checkbox width & height */
+  .mat-checkbox-inner-container {
+    width: 20px !important;
+    height: 20px !important;
+  }
+}
+
+.my-pagination {
+  .ngx-pagination .current {
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    background-color: var(--primary);
+    background: var(--primary) !important;
+  }
+
+  .ngx-pagination .current:hover {
+    border-radius: 8px !important;
+  }
+
+  .ngx-pagination .pagination-previous,
+  .ngx-pagination .pagination-next {
+    font-size: 14px !important;
+    color: var(--primary);
+  }
+
+  .ngx-pagination a:hover,
+  .ngx-pagination button:hover {
+    background-color: var(--primary) !important;
+    border-radius: 8px;
+  }
+
+  .ngx-pagination .disabled {
+    color: var(--sidebar-text);
+  }
+
+  .ngx-pagination a,
+  .ngx-pagination button {
+    background-color: transparent;
+    color: white;
+
+    &:hover {
+      color: #ffffff !important;
+    }
+  }
+}
+
+// =====================================================================================================
+//  * // Animation
+// =====================================================================================================
+
+/************ 
+Formal Animation.ts content moved to styles.scss for global usage across the application and also because @angular/animations is deprecated.
+Use `animate.enter` and `animate.leave` instead.
+
+
+=============================================================================
+Use the following code snippets in your Angular templates to apply animations:
+=============================================================================
+
+<!-- fade -->
+<div *ngIf="show" animate.enter="fade-in" animate.leave="fade-out">
+  Content
+</div>
+
+<!-- slide in from left -->
+<div *ngIf="show" animate.enter="slide-in-left" animate.leave="slide-out-left">
+  Panel
+</div>
+
+<!-- slide in from right -->
+<div *ngIf="show" animate.enter="slide-in-right" animate.leave="slide-out-right">
+  Panel
+</div>
+ ************/
+
+/* fade.css */
+.fade-in {
+  animation: fadeIn 250ms ease-in;
+}
+.fade-out {
+  animation: fadeOut 250ms ease-out;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* slide-left.css */
+.slide-in-left {
+  animation: slideInLeft 500ms ease-out;
+}
+.slide-out-left {
+  animation: slideOutLeft 500ms ease-out;
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes slideOutLeft {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* slide-right.css */
+.slide-in-right {
+  animation: slideInRight 500ms ease-out;
+}
+.slide-out-right {
+  animation: slideOutRight 500ms ease-out;
+}
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* slide-top.css */
+.slide-in-top {
+  animation: slideInTop 500ms ease-out;
+}
+.slide-out-top {
+  animation: slideOutTop 500ms ease-out;
+}
+@keyframes slideInTop {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes slideOutTop {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+// ── Analytics dialog panel ───────────────────────────────────────────────────
+.cdk-overlay-pane.analytics-dialog {
+  .mat-mdc-dialog-container {
+    padding: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  }
+
+  .mdc-dialog__surface {
+    border-radius: 14px !important;
+    background: transparent !important;
+  }
+}

@@ -1,0 +1,37 @@
+<app-custom-modal heading="Create a new role">
+  <div body>
+    <div>
+      <form [formGroup]="form">
+        <div>
+          <label for="" class="!text-[#0F172A]">Title</label>
+          <app-custom-input
+            placeholder="Enter Title"
+            [control]="getControl('name')"
+          ></app-custom-input>
+        </div>
+        <div class="mt-4">
+          <app-permissions
+            [permissionsData]="permissions"
+            (permissionChange)="onPermissionsChange($event)"
+            [selectedPermissions]="selectedPermissions"
+          >
+          </app-permissions>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div button class="flex gap-8 w-full justify-between">
+    <div class="flex-1">
+      <app-custom-button
+        text="Cancel"
+        extraStyles="outline"
+        (btnClicked)="close()"
+      ></app-custom-button>
+    </div>
+
+    <div class="flex-1">
+      <app-custom-button text="Create Role" (btnClicked)="proceed()"></app-custom-button>
+    </div>
+  </div>
+</app-custom-modal>

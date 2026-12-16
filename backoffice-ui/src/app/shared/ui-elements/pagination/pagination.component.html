@@ -1,0 +1,15 @@
+<div class="table-control">
+  <div>
+    <p>Showing {{ start }}–{{ end }} of {{ total }}</p>
+  </div>
+  <div>
+    @if (instanceId) {
+      <pagination-controls
+        [maxSize]="7"
+        [id]="instanceId"
+        (pageChange)="paged($event)"
+        class="my-pagination"
+      ></pagination-controls>
+    }
+  </div>
+</div>

@@ -1,0 +1,37 @@
+<app-custom-back-button [data]="breadcrumbList()"></app-custom-back-button>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+  <form>
+    <div>
+      <label>Role name</label>
+      <app-custom-input
+      placeholder="Enter role name"
+      [control]="getControl('name')"
+      ></app-custom-input>
+    </div>
+
+    <div>
+      <label class="mt-4">Description</label>
+      <app-custom-input type="textarea" placeholder="Enter description role here" [control]="getControl('description')"></app-custom-input>
+    </div>
+
+    <div class="flex mt-3">
+      <app-custom-button
+      type="button"
+        extraStyles=" !h-[35px] !min-w-[110px]"
+        [text]="isEdit ? 'Save' : 'Create Role'"
+        [disabled]="form.invalid || selectedPermissions().length < 1 || roleStore.creating()"
+        [loading]="roleStore.creating() || roleStore.updating()"
+        (btnClicked)="proceed()"
+      ></app-custom-button>
+    </div>
+  </form>
+
+  <div class="bg-primary/8 card">
+    <app-permissions 
+      [permissionsData]="permissions()"
+      (permissionChange)="onPermissionsChange($event)"
+      [selectedPermissions]="selectedPermissions()"
+    ></app-permissions>
+  </div>
+</div>

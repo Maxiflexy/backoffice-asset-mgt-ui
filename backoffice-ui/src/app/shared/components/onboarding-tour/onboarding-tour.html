@@ -1,0 +1,84 @@
+<div class="p-6 bg-modal-bg rounded-2xl w-[545px] max-w-full">
+  <div class="flex justify-end mb-2">
+    <button
+      type="button"
+      class="bg-transparent border-0 text-label text-[13px] underline cursor-pointer p-0"
+      (click)="skip()"
+    >
+      Skip
+    </button>
+  </div>
+
+  <div
+    class="relative"
+  >
+    <div
+      class="tour-modal-bg rounded-xl"
+      [ngClass]="currentIndex() % 2 === 0 ? 'tour-img-1' : 'tour-img-2'"
+    ></div>
+    <!-- <div
+      class="absolute -top-2 left-1 w-8 h-8 rounded-[10px] bg-modal-bg shadow-md flex items-center justify-center"
+    >
+      <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+    </div>
+
+    <div class="bg-modal-bg border border-input-border rounded-[10px] p-3.5 max-w-[220px] mx-auto">
+      <div class="h-1.5 rounded-[3px] bg-input-border mb-2 w-[55%]"></div>
+      <div class="flex items-center gap-2 mb-2.5">
+        <div class="flex-1 h-4 rounded-md border border-input-border bg-input-bg"></div>
+        <span class="w-3.5 h-3.5 rounded-[4px] bg-primary shrink-0"></span>
+      </div>
+      <div class="h-1.5 rounded-[3px] bg-input-border mb-2 w-[55%]"></div>
+      <div class="flex items-center gap-2 mb-2.5">
+        <div class="flex-1 h-4 rounded-md border border-input-border bg-input-bg"></div>
+        <span class="w-3.5 h-3.5 rounded-[4px] bg-primary shrink-0"></span>
+      </div>
+      <div class="h-1.5 rounded-[3px] bg-input-border mb-2 w-[55%]"></div>
+      <div class="flex items-center gap-2">
+        <div class="flex-1 h-4 rounded-md border border-input-border bg-input-bg"></div>
+      </div>
+    </div>
+
+    <div
+      class="absolute -bottom-2 right-1 w-8 h-8 rounded-[10px] bg-modal-bg shadow-md flex items-center justify-center"
+    >
+      <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+    </div> -->
+  </div>
+
+  <div class="flex justify-center gap-2 mt-4">
+    @for (step of steps; track $index) {
+      <button
+        type="button"
+        class="h-1.5 rounded-[3px] border-0 cursor-pointer p-0 transition-all duration-200"
+        [ngClass]="$index === currentIndex() ? 'bg-primary w-6' : 'bg-input-border w-[18px]'"
+        (click)="goToStep($index)"
+        [attr.aria-label]="'Go to step ' + ($index + 1)"
+      ></button>
+    }
+  </div>
+
+  <div class="flex flex-col items-center text-center mt-6">
+    <p class="!font-bold !text-heading">{{ currentStep().title }}</p>
+    <p class="!text-xs text-label font-light mt-3 leading-5 max-w-[320px]">
+      {{ currentStep().description }}
+    </p>
+  </div>
+
+  <div class="flex items-center justify-center gap-4 mt-8">
+    <app-custom-button
+      type="button"
+      icon="arrow-left"
+      text="Previous"
+      extraStyles="!bg-transparent !border !border-white !text-white"
+      [disabled]="isFirstStep()"
+      (btnClicked)="previous()"
+    ></app-custom-button>
+
+    <app-custom-button
+      type="button"
+      [text]="isLastStep() ? 'Okay, I got it' : 'Next'"
+      (btnClicked)="next()"
+    ></app-custom-button>
+  </div>
+</div>

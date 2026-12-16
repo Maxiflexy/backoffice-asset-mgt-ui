@@ -1,0 +1,70 @@
+<app-custom-modal heading="Transaction details">
+  <div body>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Transaction ID</p>
+      <p class="!text-sm !text-sidebar-text">{{ transaction.id }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs text-nowrap">Payment Amount</p>
+      <p class="!text-sm !text-sidebar-text text-right">
+        {{ transaction.amount | currency : transaction.currency :'symbol-narrow' }}
+      </p>
+    </div>
+
+       <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Transaction Type</p>
+      <p class="!text-sm !text-sidebar-text">{{ transaction.transactionType | titlecase | removeUnderscore}}</p>
+    </div>
+
+       <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Direction</p>
+      <p class="!text-sm !text-sidebar-text">{{ transaction.transactionDirection | titlecase}}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Payment Date</p>
+      <p class="!text-sm !text-sidebar-text">{{ (transaction.transactionDate | mdate : 'YYYY-MM-DD HH:mm:ss') || '----' }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Payment Description</p>
+      <p class="!text-sm !text-sidebar-text">{{ transaction.narration }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Source Account Name</p>
+      <p class="!text-sm !text-sidebar-text">{{ transaction.sourceAccountName | titlecase }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Source Account Number</p>
+      <p class="!text-sm !text-sidebar-text">{{ transaction.sourceAccountNumber }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Destination Account Name</p>
+      <p class="!text-sm !text-sidebar-text">{{ transaction.destinationAccountName | titlecase }}</p>
+    </div>
+
+       <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Destination Account Number</p>
+      <p class="!text-sm !text-sidebar-text">{{ transaction.destinationAccountNumber }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Status</p>
+      <span class="status" [class.success]="transaction.transactionStatus === transactionStatus.SUCCESS" [class.fail]="transaction.transactionStatus === transactionStatus.FAILED" [class.pending]="transaction.transactionStatus === transactionStatus.PENDING">
+        <span></span>
+        {{ transaction.transactionStatus | titlecase}}
+      </span>
+    </div>
+  </div>
+  <div button class="w-full">
+    <app-custom-button
+      text="Close"
+      extraStyles="outline w-full"
+      matDialogClose
+    ></app-custom-button>
+  </div>
+</app-custom-modal>

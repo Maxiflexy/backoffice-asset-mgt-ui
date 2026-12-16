@@ -1,0 +1,27 @@
+.suggestion-lists {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-left: 20px;
+    padding-right: 20px;
+    margin-bottom: 10px;
+  
+    .suggestion {
+        flex: 0 0 auto;
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+        background: #FBFBFB;
+        white-space: nowrap;
+        border: 1.5px solid rgba(var(--primary-shade), 0.5);
+        border-radius: 50px;
+        padding: 8px 10px;
+  
+        &:hover {
+            border: 1.5px solid var(--primary);
+            color: var(--primary);
+        }
+    }
+  
+  }

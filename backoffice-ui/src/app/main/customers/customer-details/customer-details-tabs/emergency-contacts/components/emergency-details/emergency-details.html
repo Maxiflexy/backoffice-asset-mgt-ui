@@ -1,0 +1,27 @@
+<app-custom-modal heading="Emergency contact details">
+  <div body>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Emergency contact's name</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ contact.contactName || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Relationship</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ (contact.relationship | titlecase) || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Source of income</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ (contact.sourceOfIncome | titlecase) || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Email Address</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ contact.email || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Phone Number</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ contact.phoneNumber || '--' }}</p>
+    </div>
+  </div>
+  <div button class="w-full">
+    <app-custom-button text="Close" extraStyles="outline w-full" matDialogClose></app-custom-button>
+  </div>
+</app-custom-modal>

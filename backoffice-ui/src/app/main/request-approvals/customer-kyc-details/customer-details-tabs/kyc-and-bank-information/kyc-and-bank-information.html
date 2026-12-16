@@ -1,0 +1,52 @@
+<div class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5" animate.enter="fade-out">
+  <div class="min-w-0">
+    <p class="!mb-2 !font-light !text-sm">Document type</p>
+    <p class="!text-[13px] !font-semibold !text-heading truncate">Driver’s license</p>
+  </div>
+
+  <div class="min-w-0">
+    <p class="!mb-2 !font-light !text-sm">Document number</p>
+    <p class="!text-[13px] !font-semibold !text-heading">235535235</p>
+  </div>
+
+  <div class="min-w-0">
+    <p class="!mb-2 !font-light !text-sm">Expiry date</p>
+    <p class="!text-[13px] !font-semibold !text-heading truncate">04/10/2025</p>
+  </div>
+
+  <div class="min-w-0">
+    <p class="!mb-2 !font-light !text-sm">Bank</p>
+    <p class="!text-[13px] !font-semibold !text-heading truncate">Stanbic IBTC</p>
+  </div>
+
+  <div class="min-w-0">
+    <p class="!mb-2 !font-light !text-sm">Account Number</p>
+    <p class="!text-[13px] !font-semibold !text-heading break-words">0123456789</p>
+  </div>
+</div>
+
+<div class="mt-8">
+  <h5>Attached documents</h5>
+
+  <div class="mt-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      @for (document of ['Driver’s license.jpeg', 'Signature.jpeg']; track $index) {
+        <div
+          class="border border-input-border bg-modal-bg p-[10px] rounded-[12px] flex items-center justify-between gap-4"
+        >
+          <div class="flex items-center gap-4 min-w-0">
+            <mat-icon svgIcon="jpeg"></mat-icon>
+            <div class="min-w-0">
+              <p class="!font-light !text-xs !text-input-text truncate">{{ document }}</p>
+              <p class="!text-xs !text-heading">6.4 MB of 16 MB</p>
+            </div>
+          </div>
+
+          <span class="shrink-0 cursor-pointer">
+            <mat-icon class="theme-fill" svgIcon="eye" style="width: 16px; height: 16px"></mat-icon>
+          </span>
+        </div>
+      }
+    </div>
+  </div>
+</div>

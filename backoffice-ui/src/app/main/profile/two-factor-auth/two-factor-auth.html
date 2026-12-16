@@ -1,0 +1,129 @@
+<div class="mt-8 flex flex-col gap-6" animate.enter="slide-in-left">
+
+  <!-- Header -->
+  <div>
+    <div class="flex items-center gap-3 mb-2">
+      <button
+        (click)="goBack()"
+        class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-input-border bg-transparent cursor-pointer hover:bg-input transition-colors shrink-0"
+      >
+        <mat-icon svgIcon="back-arrow" style="width: 20px; height: 20px"></mat-icon>
+      </button>
+      <h4 class="font-bold">Two-factor authentication</h4>
+    </div>
+    <p class="!text-sm !text-label ml-[52px]">Let's set up 2FA on your account.</p>
+  </div>
+
+  <!-- Two-column grid: steps left, QR right on desktop -->
+  <div class="grid lg:grid-cols-[7fr_5fr] gap-8 items-start">
+
+    <!-- Steps column -->
+    <div class="flex flex-col gap-6">
+
+      <!-- Step 1 -->
+      <div class="flex flex-col gap-6">
+        <div class="pb-3 border-b border-input-border">
+          <h5 class="font-bold !text-sm">Step #1</h5>
+        </div>
+
+        <!-- Authenticator app selector -->
+        <app-custom-input
+          type="select"
+          label="Select Authenticator App"
+          placeholder="Select option"
+          [control]="appControl"
+          [selectOptions]="authenticatorApps"
+        ></app-custom-input>
+
+        <!-- QR code — mobile only (between dropdown and instructions) -->
+        <div class="lg:hidden">
+          @if (fetchingSetup()) {
+            <div class="w-[140px] h-[140px] rounded-xl bg-input animate-pulse"></div>
+          } @else if (setupError()) {
+            <div class="w-[140px] h-[140px] rounded-xl border border-dashed border-red-400/50 bg-red-500/5 flex flex-col items-center justify-center gap-2 p-3 text-center">
+              <mat-icon class="!text-red-400" style="font-size: 20px; width: 20px; height: 20px">error_outline</mat-icon>
+              <p class="!text-xs !text-red-400 m-0">QR code unavailable.</p>
+              <button (click)="loadSetup()" class="!text-xs font-bold !text-primary underline underline-offset-2 cursor-pointer">Try again</button>
+            </div>
+          } @else if (qrDataUri()) {
+            <div class="bg-white rounded-xl p-3 w-[140px] h-[140px] flex items-center justify-center">
+              <img [src]="qrDataUri()" alt="2FA QR Code" class="w-full h-full object-contain" />
+            </div>
+          }
+        </div>
+
+        <!-- Instructions -->
+        <div class="flex flex-col gap-4 !text-sm !text-label">
+          <p class="m-0">Open your choice of Authentication App and scan the QR code on the right.</p>
+
+          <!-- OR divider -->
+          <div class="flex items-center gap-3">
+            <span class="flex-1 h-px bg-input-border/40"></span>
+            <em class="not-italic text-[11px] font-bold uppercase tracking-widest !text-label">OR</em>
+            <span class="flex-1 h-px bg-input-border/40"></span>
+          </div>
+
+          <p class="m-0">
+            If you're unable to scan the QR code, please enter the code below in your Authentication
+            App. You can also save this code as a backup in case of future setup needs.
+          </p>
+
+          @if (fetchingSetup()) {
+            <div class="h-12 rounded-lg bg-input animate-pulse"></div>
+          } @else {
+            <app-secret-code-field [value]="secret()"></app-secret-code-field>
+          }
+        </div>
+      </div>
+
+      <!-- Divider between steps -->
+      <hr class="border-input-border/40" />
+
+      <!-- Step 2 -->
+      <div class="flex flex-col gap-4">
+        <div class="pb-3 border-b border-input-border">
+          <h5 class="font-bold !text-sm">Step #2</h5>
+        </div>
+
+        <div class="flex items-end gap-3">
+          <div class="flex-1">
+            <app-custom-input
+              type="text"
+              label="Enter the verification code from your authenticator app"
+              placeholder="000000"
+              [control]="codeField"
+            ></app-custom-input>
+          </div>
+          <div class="mb-[2px]">
+            <app-custom-button
+              text="Done"
+              extraStyles="!py-[11px] !px-6"
+              [loading]="verifying()"
+              [disabled]="!canSubmit"
+              (btnClicked)="complete()"
+            ></app-custom-button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- QR sidebar — desktop only -->
+    <div class="hidden lg:flex flex-col items-center gap-4 sticky top-6">
+      @if (fetchingSetup()) {
+        <div class="w-[200px] h-[200px] rounded-2xl bg-input animate-pulse"></div>
+      } @else if (setupError()) {
+        <div class="w-[200px] h-[200px] rounded-2xl border border-dashed border-red-400/50 bg-red-500/5 flex flex-col items-center justify-center gap-3 p-4 text-center">
+          <mat-icon class="!text-red-400" style="font-size: 24px; width: 24px; height: 24px">error_outline</mat-icon>
+          <p class="!text-xs !text-red-400 m-0">QR code could not be generated.</p>
+          <button (click)="loadSetup()" class="!text-xs font-bold !text-primary underline underline-offset-2 cursor-pointer">Try again</button>
+        </div>
+      } @else if (qrDataUri()) {
+        <div class="bg-white rounded-2xl p-4 w-[200px] h-[200px] flex items-center justify-center">
+          <img [src]="qrDataUri()" alt="2FA QR Code" class="w-full h-full object-contain" />
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

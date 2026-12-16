@@ -1,0 +1,13 @@
+::ng-deep .mdc-checkbox {
+  --mdc-checkbox-selected-focus-icon-color: var(--btn-primary) !important;
+  --mdc-checkbox-selected-hover-icon-color: var(--btn-primary) !important;
+  --mdc-checkbox-selected-icon-color: var(--btn-primary) !important;
+  --mdc-checkbox-selected-pressed-icon-color: var(--btn-primary) !important;
+  --mdc-checkbox-selected-focus-state-layer-color: var(--btn-primary) !important;
+  --mdc-checkbox-selected-hover-state-layer-color: var(--btn-primary) !important;
+  --mdc-checkbox-selected-pressed-state-layer-color: var(--btn-primary) !important;
+}
+
+::ng-deep .mat-mdc-checkbox label {
+  color: var(--sidebar-text) !important;
+}

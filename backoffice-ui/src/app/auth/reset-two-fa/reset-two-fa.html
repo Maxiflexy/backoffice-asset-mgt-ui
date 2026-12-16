@@ -1,0 +1,106 @@
+<div>
+  <button
+    type="button"
+    (click)="back()"
+    class="!text-xs text-label font-light cursor-pointer hover:underline hover:underline-offset-4"
+  >
+    ← Back
+  </button>
+
+  <div class="mt-5">
+    <h3>Reset two-factor authentication</h3>
+
+    @switch (step()) {
+      @case ('email') {
+        <p class="subheading mt-6">
+          Enter your account email. We’ll send you a code to verify it’s you.
+        </p>
+
+        <form class="mt-8">
+          <div>
+            <label>Email address</label>
+            <app-custom-input placeholder="Enter your email" [control]="email"></app-custom-input>
+          </div>
+
+          <app-custom-button
+            type="button"
+            extraStyles="mt-8"
+            text="Send reset code"
+            [loading]="loading()"
+            [disabled]="email.invalid || loading()"
+            (btnClicked)="sendCode()"
+          ></app-custom-button>
+        </form>
+      }
+
+      @case ('code') {
+        <p class="subheading mt-6">
+          Enter the code we sent to <b>{{ email.value }}</b>, or open the link in that email.
+        </p>
+
+        <form class="mt-8">
+          <div>
+            <label>Reset code</label>
+            <app-custom-input
+              placeholder="Enter the code from your email"
+              [control]="verificationCode"
+            ></app-custom-input>
+          </div>
+
+          <app-custom-button
+            type="button"
+            extraStyles="mt-8"
+            text="Verify"
+            [loading]="loading()"
+            [disabled]="verificationCode.invalid || loading()"
+            (btnClicked)="validateCode()"
+          ></app-custom-button>
+
+          <p
+            class="!text-xs text-label font-light mt-4 text-center cursor-pointer hover:underline hover:underline-offset-4"
+            (click)="sendCode()"
+          >
+            Didn’t get it? Resend code
+          </p>
+        </form>
+      }
+
+      @case ('setup') {
+        <p class="subheading mt-6">
+          Scan the QR code with your authenticator app, or enter the setup key manually, then enter
+          the 6-digit code it shows.
+        </p>
+
+        @if (secret()?.qrDataUri) {
+          <div class="mt-6 bg-white rounded-xl p-3 w-[160px] h-[160px] flex items-center justify-center">
+            <img [src]="secret()!.qrDataUri" alt="2FA QR Code" class="w-full h-full object-contain" />
+          </div>
+        }
+
+        <div class="mt-4">
+          <app-secret-code-field [value]="secret()?.secret || ''"></app-secret-code-field>
+        </div>
+
+        <form class="mt-8">
+          <div>
+            <label>Verification code</label>
+            <app-custom-input placeholder="000000" [control]="totpCode"></app-custom-input>
+          </div>
+
+          <app-custom-button
+            type="button"
+            extraStyles="mt-8"
+            text="Reset 2FA"
+            [loading]="loading()"
+            [disabled]="totpCode.invalid || loading()"
+            (btnClicked)="complete()"
+          ></app-custom-button>
+        </form>
+      }
+    }
+
+    <p class="!text-xs text-label font-light mt-6 text-center">
+      Remembered it? <a routerLink="/login" class="!text-primary hover:underline">Back to login</a>
+    </p>
+  </div>
+</div>

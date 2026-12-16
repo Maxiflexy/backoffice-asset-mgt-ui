@@ -1,0 +1,17 @@
+@if (context.record(); as record) {
+  <p class="!text-xs text-label mt-8">
+    The customer-kyc endpoint only reports completion of this step, not the underlying personal
+    detail fields (marital status, nationality, address, etc.).
+  </p>
+  <div class="mt-4 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5" animate.enter="fade-out">
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Personal information completed</p>
+      <p class="!text-[13px] !font-semibold !text-heading">{{ record.personalInformationCompleted ? 'Yes' : 'No' }}</p>
+    </div>
+
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Personal information confirmed</p>
+      <p class="!text-[13px] !font-semibold !text-heading">{{ record.personalInformationConfirmed ? 'Yes' : 'No' }}</p>
+    </div>
+  </div>
+}

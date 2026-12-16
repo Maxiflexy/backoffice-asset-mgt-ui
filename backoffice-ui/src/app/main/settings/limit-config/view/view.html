@@ -1,0 +1,56 @@
+<div class="flex items-center justify-between flex-wrap gap-4">
+  <app-custom-back-button [data]="['Limits Configuration']"></app-custom-back-button>
+</div>
+
+<div class="mt-8 bg-primary/8 card">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h5 class="!mb-1 !text-base">Default Limits</h5>
+      <p class="!text-sm mt-3">These are the default global limits</p>
+    </div>
+
+    <app-custom-button
+      icon="edit"
+      text="Edit default limits"
+      extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[35px]"
+      (btnClicked)="editDefaultLimit()"
+    ></app-custom-button>
+  </div>
+
+  @if (limitsStore.loading()) {
+    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (item of [1, 2, 3]; track $index) {
+        <ngx-skeleton-loader
+          animation="progress"
+          [theme]="{ 'border-radius': '12px', height: '120px', margin: '0' }"
+        ></ngx-skeleton-loader>
+      }
+    </div>
+  } @else if (limitsStore.limitConfigurations().length === 0) {
+    <p class="!text-sm mt-6">No limit configurations found.</p>
+  } @else {
+    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (limit of limitsStore.limitConfigurations(); track limit.limitActivity) {
+        <div class="bg-primary/7 !rounded-[12px] p-5">
+          <p class="!text-sm !font-semibold !text-heading uppercase tracking-wide">
+            {{ limit.limitActivity | titlecase }}
+          </p>
+          <div class="mt-4 flex flex-col gap-3">
+            <div>
+              <p class="!text-xs !text-body">Global limit</p>
+              <p class="!text-xl !font-bold !text-heading mt-0.5">
+                {{ limit.globalAmount | currency:'NGN':'symbol-narrow':'1.0-0' }}
+              </p>
+            </div>
+            <div class="border-t border-primary/10 pt-3">
+              <p class="!text-xs !text-body">Default limit</p>
+              <p class="!text-xl !font-bold !text-heading mt-0.5">
+                {{ limit.defaultAmount | currency:'NGN':'symbol-narrow':'1.0-0' }}
+              </p>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

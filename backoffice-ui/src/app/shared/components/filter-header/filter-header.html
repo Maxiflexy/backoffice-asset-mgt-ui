@@ -1,0 +1,102 @@
+<div class="flex items-center gap-3 max-[930px] justify-between flex-wrap">
+  <!-- ****** 
+        Search Input
+       ****** -->
+  @if (searchPlaceholder) {
+    <div class="">
+      <div class="search-input form-group input">
+        <span class="absolute left-2 top-3/5 -translate-y-1/2">
+          <mat-icon svgIcon="search"></mat-icon>
+        </span>
+        <input
+          #searchInput
+          class="form-control ml-5 outline-0"
+          [placeholder]="searchPlaceholder"
+          type="text"
+        />
+      </div>
+    </div>
+  }
+
+  <div class="flex gap-3">
+    <!-- ****** 
+          Filter
+         ****** -->
+    @if (isFilterable) {
+      <div
+        class="input w-[120px] !flex items-center gap-4 border rounded-xl px-3 cursor-pointer"
+        [matMenuTriggerFor]="filtermenu"
+        #filterMenuTrigger="matMenuTrigger"
+      >
+        <p class="!text-sm">{{ initFilter }}</p>
+        <mat-icon class="theme-fill" svgIcon="filter"></mat-icon>
+      </div>
+    }
+    <!-- ****** 
+        Filter Menu
+       ****** -->
+
+    <mat-menu #filtermenu="matMenu" yPosition="below" xPosition="before">
+      @if (!isAdvFilter) {
+        <ng-container>
+          @for (item of selectOptions?.options; track item) {
+            <a mat-menu-item (click)="filterSelectionChange(item)">
+              <span>{{ item }}</span>
+            </a>
+          }
+        </ng-container>
+      }
+
+      @if (isAdvFilter) {
+        <div class="mat-body" (click)="$event.stopPropagation()">
+          <app-filter-box
+            (transactionFilters)="filterChange($event)"
+            [selectables]="selectOptions?.options"
+            [requireDate]="dateRequired"
+            [actionType]="'filter'"
+            (closeFilter)="closeFilterMenu()"
+          ></app-filter-box>
+        </div>
+      }
+    </mat-menu>
+
+    <!-- ****** 
+        Export Button
+       ****** -->
+
+    @if (isExportable) {
+      <div
+        class="input w-[120px] !flex items-center gap-4 border rounded-xl px-3 cursor-pointer"
+        [matMenuTriggerFor]="exportmenu"
+      >
+        <p class="!text-sm">Export</p>
+        <mat-icon class="theme-fill" svgIcon="arrow-down"></mat-icon>
+      </div>
+    }
+    <!-- ****** 
+        Export Menu
+       ****** -->
+    <mat-menu #exportmenu="matMenu" yPosition="below" xPosition="before" class="export-menu">
+      @if (!isAdvExport) {
+        <ng-container>
+          @for (item of allFileTypes; track item) {
+            <a mat-menu-item (click)="fileTypeSelectionChange(item)">
+              <span class="text-xs">{{ item }}</span>
+              <mat-icon svgIcon="download" style="width: 13px"></mat-icon>
+            </a>
+          }
+        </ng-container>
+      }
+
+      @if (isAdvExport) {
+        <div class="mat-body" (click)="$event.stopPropagation()">
+          <app-filter-box
+            (transactionFilters)="exportTransaction.emit($event)"
+            [selectables]="exportOptions.options"
+            [actionType]="'export'"
+          ></app-filter-box>
+        </div>
+      }
+    </mat-menu>
+  </div>
+</div>

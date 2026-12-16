@@ -1,0 +1,161 @@
+<div animate.enter="slide-in-left">
+  <div class="flex items-center justify-between gap-4 flex-wrap">
+    <app-custom-back-button [data]="breadcrumb()" (click)="goBack()"></app-custom-back-button>
+
+    @if (banner()) {
+      <div class="flex items-center gap-3 flex-wrap">
+        <app-custom-button
+        icon="warn"
+          [text]="banner()?.enabled ? 'Disable Banner' : 'Enable Banner'"
+          width="auto"
+          extraStyles="outline !h-[35px] !text-xs !px-5"
+          [loading]="store.toggling()"
+          [disabled]="store.toggling()"
+          (btnClicked)="toggleStatus()"
+        ></app-custom-button>
+
+        <app-custom-button
+        icon="delete"
+          text="Delete Banner"
+          width="auto"
+          extraStyles="outline !border-danger !text-danger !h-[35px] !text-xs !px-5"
+          [disabled]="store.deleting()"
+          (btnClicked)="deleteBanner()"
+        ></app-custom-button>
+
+        <app-custom-button
+        icon="edit"
+          text="Edit Banner"
+          width="auto"
+          extraStyles="!h-[35px] !text-xs !px-5"
+          (btnClicked)="editBanner()"
+        ></app-custom-button>
+      </div>
+    }
+  </div>
+
+  @if (store.loading() && !banner()) {
+    <div class="mt-8 bg-primary/8 card">
+      <ngx-skeleton-loader
+        animation="progress"
+        [theme]="{ height: '220px', 'border-radius': '10px', margin: '0', width: '100%' }"
+      ></ngx-skeleton-loader>
+
+      <div class="mt-6 grid sm:grid-cols-3 gap-5">
+        @for (item of [1, 2, 3]; track $index) {
+          <ngx-skeleton-loader animation="progress" [theme]="skeletonTheme"></ngx-skeleton-loader>
+        }
+      </div>
+    </div>
+  } @else if (!banner()) {
+    <div class="mt-8 bg-primary/8 card">
+      <app-custom-empty-state [obj]="notFoundState"></app-custom-empty-state>
+    </div>
+  } @else {
+    @if (banner(); as currentBanner) {
+      <div class="mt-8 bg-primary/8 card">
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <p class="!text-xs mb-2">Web Image</p>
+            <div class="rounded-[10px] overflow-hidden border border-input-border">
+              <img
+                [src]="currentBanner.webImageUrl"
+                [alt]="currentBanner.title + ' web image'"
+                class="w-full aspect-[3/1] object-cover"
+              />
+            </div>
+          </div>
+
+          <div>
+            <p class="!text-xs mb-2">Mobile Image</p>
+            @if (hasSeparateMobileImage(currentBanner)) {
+              <div class="rounded-[10px] overflow-hidden border border-input-border">
+                <img
+                  [src]="currentBanner.mobileImageUrl"
+                  [alt]="currentBanner.title + ' mobile image'"
+                  class="w-full aspect-[3/1] object-cover"
+                />
+              </div>
+            } @else {
+              <div
+                class="rounded-[10px] border border-dashed border-input-border px-4 py-6 flex items-center justify-center"
+              >
+                <p class="!text-xs text-label text-center">Uses the web image</p>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 bg-primary/7 card grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div>
+            <p class="!text-xs">Subtitle</p>
+            <p class="!text-[13px] !font-semibold !text-heading mt-1">
+              {{ currentBanner.subtitle || '—' }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">Link</p>
+            @if (currentBanner.linkUrl) {
+              <a
+                class="!text-[13px] !font-semibold !text-primary mt-1 block truncate"
+                [href]="currentBanner.linkUrl"
+                [title]="currentBanner.linkUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {{ currentBanner.linkUrl }}
+              </a>
+            } @else {
+              <p class="!text-[13px] !font-semibold !text-heading mt-1">—</p>
+            }
+          </div>
+          <div>
+            <p class="!text-xs">Start Date</p>
+            <p class="!text-[13px] !font-semibold !text-heading mt-1">
+              {{ currentBanner.startDate | mdate: 'YYYY-MM-DD' }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">End Date</p>
+            <p class="!text-[13px] !font-semibold !text-heading mt-1">
+              {{ currentBanner.endDate | mdate: 'YYYY-MM-DD' }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">Status</p>
+            <p class="status mt-1" [class]="currentBanner.enabled ? 'success' : 'fail'">
+              <span></span>
+              {{ currentBanner.enabled ? 'Active' : 'Disabled' }}
+            </p>
+          </div>
+
+          @if (currentBanner.campaignStatus === 'SCHEDULED') {
+            <div>
+              <p class="!text-xs">Banner Type</p>
+              <p class="status mt-1 pending">
+                <span></span>
+                {{ currentBanner.campaignStatus | titlecase }}
+              </p>
+            </div>
+        }
+        </div>
+      </div>
+
+      <div class="mt-6 bg-table-bg card">
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+          <h5 class="!text-sm !font-semibold">Recipients</h5>
+        </div>
+
+        @if (recipients().length === 0) {
+          <p class="mt-4 !text-sm text-label">No user group selected.</p>
+        } @else {
+          <app-banner-target-groups
+            class="mt-2 block"
+            [groups]="recipients()"
+            [readonly]="true"
+          ></app-banner-target-groups>
+        }
+      </div>
+    }
+  }
+</div>

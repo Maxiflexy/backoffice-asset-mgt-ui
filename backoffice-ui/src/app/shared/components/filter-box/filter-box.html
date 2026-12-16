@@ -1,0 +1,115 @@
+<section class="filterDialog">
+  <div class="mat-body">
+    <form [formGroup]="filterForm" (ngSubmit)="onSubmit(filterForm)">
+      <div class="row">
+        @for (opt of selectables; track $index) {
+          <div class="form-group mb-3">
+            <label class="label">{{ opt.title }}</label>
+            <mat-form-field appearance="outline">
+              <mat-select
+                [formControlName]="opt.formTitle"
+                [value]="null"
+                placeholder="Select Option"
+                (selectionChange)="onSelectionChange($event, opt.formTitle)"
+                [multiple]="opt.multiSelect ? true : false"
+              >
+                <mat-option disabled>Select Option</mat-option>
+                @if (opt.formTitle === 'activity') {
+                  <ng-container>
+                    @for (option of opt.options; track $index) {
+                      <mat-option [value]="option?.logActivityTypeDTO!">
+                        {{ option?.logActivityName }}
+                      </mat-option>
+                    }
+                  </ng-container>
+                }
+
+                @if (!(opt.formTitle === 'activity')) {
+                  <ng-container>
+                    @for (option of opt.options; track $index) {
+                      <mat-option [title]="option" [value]="option" class="!text-xs">
+                        {{ option | removeUnderscore | titlecase }}
+                      </mat-option>
+                    }
+                  </ng-container>
+                }
+              </mat-select>
+              <mat-icon matSuffix class="theme-fill">expand_more</mat-icon>
+            </mat-form-field>
+          </div>
+        }
+
+        <!-- ****** 
+        Export Menu
+       ****** -->
+        @if (requireDate) {
+          <div class="grid grid-cols-2 gap-2">
+            <div class="form-group mb-3">
+              <label class="label">Start Date</label>
+              <mat-form-field appearance="outline" class="">
+                <input
+                  matInput
+                  class="mt-1"
+                  formControlName="startDate"
+                  [matDatepicker]="fromDatePicker"
+                  placeholder="MM/DD/YYYY"
+                  [max]="maxDate"
+                  (dateChange)="onStartDateSelected($event)"
+                />
+                <mat-datepicker-toggle matSuffix [for]="fromDatePicker">
+                  <mat-icon
+                    matDatepickerToggleIcon
+                    svgIcon="calendar"
+                    style="width: 18px; height: 18px"
+                    class="theme-fill"
+                  ></mat-icon>
+                </mat-datepicker-toggle>
+                <mat-datepicker #fromDatePicker></mat-datepicker>
+              </mat-form-field>
+            </div>
+
+            <div class="form-group mb-3">
+              <label class="label">End Date</label>
+              <mat-form-field appearance="outline" class="d-block">
+                <input
+                  matInput
+                  class="mt-1"
+                  formControlName="endDate"
+                  [matDatepicker]="toDatePicker"
+                  placeholder="MM/DD/YYYY"
+                  [max]="maxDate"
+                  (dateChange)="onEndDateSelected($event)"
+                />
+                <mat-datepicker-toggle matSuffix [for]="toDatePicker">
+                  <mat-icon
+                    matDatepickerToggleIcon
+                    svgIcon="calendar"
+                    style="width: 18px; height: 18px"
+                    class="theme-fill"
+                  ></mat-icon>
+                </mat-datepicker-toggle>
+                <mat-datepicker #toDatePicker></mat-datepicker>
+              </mat-form-field>
+            </div>
+          </div>
+        }
+
+        <div class="mat-menu-actions">
+          <div class="mb-2">
+            <app-custom-button
+              [disabled]="!filterForm.valid"
+              text="Apply Filter"
+              extraStyles="w-full !text-[12px]"
+            ></app-custom-button>
+            <app-custom-button
+              [disabled]="!filterForm.valid"
+              text="Reset"
+              extraStyles="w-full !text-[#677684] !text-[12px] b-0 bg-transparent !border border-btn-primary mt-2"
+              (click)="reset()"
+            ></app-custom-button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,113 @@
+<div animate.enter="slide-in-left">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <app-custom-back-button
+      [data]="['Customer KYC Requests', 'Jane Okafor']"
+    ></app-custom-back-button>
+
+    <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+      <app-custom-button
+      icon="warn"
+        text="Decline KYC"
+        extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[35px]"
+        (btnClicked)="decline()"
+      ></app-custom-button>
+      <app-custom-button
+        text="Approve KYC"
+        extraStyles="!h-[35px]"
+        (btnClicked)="approveKYC()"
+      ></app-custom-button>
+    </div>
+  </div>
+
+  <div class="mt-8 bg-primary/8 card">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4 min-w-0">
+        <ngx-avatars
+          [name]="'Jane Okafor'"
+          [round]="false"
+          bgColor="#f6f8fa"
+          [cornerRadius]="8"
+          [style]="{ fontSize: '16px' }"
+          fgColor="#000000"
+        >
+        </ngx-avatars>
+
+        <div class="min-w-0">
+          <h5 class="!mb-1 truncate">Jane Okafor</h5>
+          <p class="!text-sm text-label truncate">j.okafor@email.com</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap shrink-0 self-start sm:self-auto">
+        <h5 class="!text-sm !font-normal py-1 px-4 rounded-[6px] border border-[#8F8C89]">
+          KYC 1st lvl. Approval fail:
+          <span class="status fail">
+            <span></span>
+            Rejected</span
+          >
+        </h5>
+
+        <h5
+          (click)="viewDeclineReason()"
+          class="!text-sm !text-primary !font-normal hover:underline cursor-pointer"
+        >
+          See Reason for Decline <mat-icon style="height: 10px" svgIcon="arrow-right"></mat-icon>
+        </h5>
+      </div>
+    </div>
+
+    <div class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+      <div class="min-w-0">
+        <p class="!mb-2 !font-light !text-sm">Title</p>
+        <p class="!text-[13px] !font-semibold !text-heading truncate">Miss</p>
+      </div>
+
+      <div class="min-w-0">
+        <p class="!mb-2 !font-light !text-sm">Firstname</p>
+        <p class="!text-[13px] !font-semibold !text-heading truncate">Jane</p>
+      </div>
+
+      <div class="min-w-0">
+        <p class="!mb-2 !font-light !text-sm">Lastname</p>
+        <p class="!text-[13px] !font-semibold !text-heading truncate">Okafor</p>
+      </div>
+
+      <div class="min-w-0">
+        <p class="!mb-2 !font-light !text-sm">Partner ID</p>
+        <p class="!text-[13px] !font-semibold !text-heading break-all">j.okafor@email.com</p>
+      </div>
+
+      <div class="min-w-0">
+        <p class="!mb-2 !font-light !text-sm">Phone number</p>
+        <p class="!text-[13px] !font-semibold !text-heading break-words">08012345678</p>
+      </div>
+
+      <div class="min-w-0">
+        <p class="!mb-2 !font-light !text-sm">Gender</p>
+        <p class="!text-[13px] !font-semibold !text-heading">Female</p>
+      </div>
+
+      <div class="min-w-0">
+        <p class="!mb-2 !font-light !text-sm">Date of birth</p>
+        <p class="!text-[13px] !font-semibold !text-heading">01/02/1998</p>
+      </div>
+
+      <div class="min-w-0">
+        <p class="!mb-2 !font-light !text-sm">CustomerID</p>
+        <p class="!text-[13px] !font-semibold !text-heading truncate">0123456789</p>
+      </div>
+
+      <div class="min-w-0">
+        <p class="!mb-2 !font-light !text-sm">BVN</p>
+        <p class="!text-[13px] !font-semibold !text-heading truncate">909813109239</p>
+      </div>
+
+      <div class="min-w-0">
+        <p class="!mb-2 !font-light !text-sm">NIN</p>
+        <p class="!text-[13px] !font-semibold !text-heading truncate">23282017113</p>
+      </div>
+    </div>
+  </div>
+
+  <app-customer-details-tabs></app-customer-details-tabs>
+</div>

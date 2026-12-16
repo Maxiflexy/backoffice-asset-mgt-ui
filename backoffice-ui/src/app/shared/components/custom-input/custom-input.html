@@ -1,0 +1,312 @@
+<!-- text -->
+@if (type == 'text') {
+<input #textInput [value]="_value" [formControl]="control" type="text" class="input {{ extraStyles }}"
+  [placeholder]="placeholder" [type]="type" [readOnly]="readonly"
+  [class.hasError]="control && control.invalid && control.touched" [ngClass]="{
+      'pointer-events-none bg-[#F2FAF7 !important]': disable,
+    }" (input)="onInput($event)" />
+}
+
+@if (type == 'textarea') {
+<textarea [value]="_value" [formControl]="control" type="text" class="input {{ extraStyles }} min-h-[7.187rem]"
+  [placeholder]="placeholder" [class.hasError]="control && control.invalid && control.touched" [ngClass]="{
+      'pointer-events-none bg-[#F2FAF7 !important]': disable,
+    }" (input)="onInput($event)"></textarea>
+}
+
+@if (type == 'number') {
+<div class="relative">
+  <input [value]="_value" [formControl]="control" class="input {{ extraStyles }} disabled:cursor-not-allowed" [class.pr-8]="unit"
+    [placeholder]="placeholder" type="text" [readOnly]="readonly" [attr.max]="max" [attr.maxlength]="maxLength"
+    [class.hasError]="control && control.invalid && control.touched" [ngClass]="{
+        'pointer-events-none bg-[#F2FAF7 !important]': disable,
+      }" (input)="onInput($event)" (change)="changeEvent($event)" numbersOnly />
+  @if (unit) {
+    <span class="font-satoshi text-sm absolute top-1/4 right-4 text-dark pointer-events-none">
+      {{ unit }}
+    </span>
+  }
+</div>
+}
+
+@if (type == 'accountNumber') {
+<div class="mb-2 relative">
+  <input #numberInput [formControl]="control" class="input {{ extraStyles }} disabled:cursor-not-allowed"
+    [placeholder]="placeholder" [attr.maxlength]="maxLength" [class.hasError]="control && control.invalid && control.touched"
+    [ngClass]="{
+        'pointer-events-none bg-[#F2FAF7 !important]': disable,
+      }" (input)="numberChangeEvent($event)" (blur)="blurEvent($event)" (focus)="focusEvent($event)" numbersOnly />
+
+  @if (validating) {
+  <span class="v-loader">
+    <mat-spinner [diameter]="30"></mat-spinner>
+  </span>
+  }
+</div>
+
+@if (control && control.dirty && !control.errors) {
+@if (hideSuggestion) {
+<div class="suggestion-lists">
+  @for (item of suggestedBanks; track item.name; let i = $index) {
+  <div class="suggestion" (click)="suggest.click()" [ngClass]="{ active: item === currentBank }">
+    <span>{{ item.name }}</span>
+    <input class="hidden" type="radio" [value]="item.name" [id]="'btnradio' + i" name="biller"
+      (change)="selectSuggestedBank(item)" #suggest />
+  </div>
+  }
+</div>
+}
+}
+}
+
+@if (type == 'meterNumber') {
+<div class="mb-2 relative">
+  <input #numberInput [formControl]="control" class="input {{ extraStyles }} disabled:cursor-not-allowed"
+    [placeholder]="placeholder" [class.hasError]="control && control.invalid && control.touched" [ngClass]="{
+        'pointer-events-none bg-[#F2FAF7 !important]': disable,
+      }" (input)="numberChangeEvent($event)" numbersOnly (blur)="blurEvent($event)" (focus)="focusEvent($event)" />
+  @if (validating) {
+  <span class="v-loader">
+    <mat-spinner [diameter]="30"></mat-spinner>
+  </span>
+  }
+</div>
+}
+
+@if (type == 'readOnly') {
+<input [formControl]="control" type="text" class="input {{ extraStyles }}" [placeholder]="placeholder" [type]="'text'"
+  readonly [class.hasError]="control && control.invalid && control.touched" [ngClass]="{
+      'pointer-events-none !bg-[#00a66c0f] bg-opacity-25': disable,
+    }" />
+}
+
+@if (type == 'money') {
+<div
+  class="relative bg-white mb-4 flex items-center justify-between w-full my-0 border-solid h-[47px] rounded-lg border border-[#D0D5DD] focus:border-primary focus:shadow-[0_0_0_4px_rgba(var(--primary-shade),1)];"
+  style="box-shadow: 0px 1px 2px 0px #1018280d">
+  <div class="h-[47px] px-3 py-2 grid place-content-center border-r border-r-[#D0D5DD]">
+    <span class="text-sm text-[#667085]">{{ currencyCode }}</span>
+  </div>
+  <input [formControl]="control" type="text" class="h-[47px] pl-3 text-left border-none placeholder:font-normal text-[#121826] text-sm placeholder-[#667085] transition duration-500 outline-0 bg-transparent font-primary font-normal {{
+        extraStyles
+      }} !m-0" [placeholder]="placeholder" [type]="type" [readOnly]="readonly"
+    [class.hasError]="control && control.invalid && control.touched" appCurrency />
+</div>
+}
+
+@if (type == 'password') {
+<div class="relative">
+  <input [formControl]="control" class="input {{ extraStyles }}" [placeholder]="placeholder"
+    [type]="showPassword ? 'text' : 'password'" [class.hasError]="control && control.invalid && control.touched"
+    (focus)="showPasswordHints = true" (blur)="showPasswordHints = false" />
+  <span (click)="toggleType()"
+    class="material-icons-outlined !text-lg cursor-pointer absolute top-2 right-4 text-[#6A6866]">
+    {{ showPassword ? 'visibility_off' : 'visibility' }}
+  </span>
+</div>
+@if (allowHints) {
+<div [class.show]="showPasswordHints" class="mt-4 password-hint">
+  @if (control && control.dirty) {
+  <div class="flex items-center gap-2">
+    <div class="bar">
+      <span [ngClass]="{
+                '!bg-[#DC2626]': control.value?.length < 8,
+                '!bg-[#E8E800]': control.value?.length >= 8 && control.value?.length < 12,
+                '!bg-[#1AA551]': control.value?.length >= 12,
+              }"></span>
+      <span [ngClass]="{
+                '!bg-[#E8E800]': control.value?.length >= 8 && control.value?.length < 12,
+                '!bg-[#1AA551]': control.value?.length >= 12,
+              }"></span>
+      <span [ngClass]="{
+                '!bg-[#1AA551]': control.value?.length >= 12,
+              }"></span>
+    </div>
+    <p class="!text-[#474644]">Password Strength</p>
+  </div>
+  }
+
+  <div class="flex flex-wrap gap-2 mt-5">
+    <div [ngClass]="{
+            'bg-[#E3FFF81A] !border-transparent': !passwordLengthError && !passwordRequiredError,
+          }" class="entry">
+      <span class="text">12 characters</span>
+      @if (!passwordLengthError && !passwordRequiredError) {
+      <span [ngClass]="{ 'pl-1 text-green-700': !passwordLengthError }" class="material-icons">
+        task_alt
+      </span>
+      }
+    </div>
+
+    <div [ngClass]="{
+            'bg-[#E3FFF81A] !border-transparent':
+              !passwordCapitalCaseError && !passwordRequiredError,
+          }" class="entry">
+      <span class="text">Uppercase</span>
+      @if (!passwordCapitalCaseError && !passwordRequiredError) {
+      <span [ngClass]="{ 'pl-1 text-green-700': !passwordCapitalCaseError }" class="material-icons">
+        task_alt
+      </span>
+      }
+    </div>
+
+    <div [ngClass]="{
+            'bg-[#E3FFF81A] !border-transparent': !passwordNumberError && !passwordRequiredError,
+          }" class="entry">
+      <span class="text">Number</span>
+      @if (!passwordNumberError && !passwordRequiredError) {
+      <span [ngClass]="{ 'pl-1 text-green-700': !passwordNumberError }" class="material-icons">
+        task_alt
+      </span>
+      }
+    </div>
+
+    <div [ngClass]="{
+            'bg-[#E3FFF81A] !border-transparent':
+              !passwordSpecialCharactersError && !passwordRequiredError,
+          }" class="entry">
+      <span class="text">1 special character</span>
+      @if (!passwordSpecialCharactersError && !passwordRequiredError) {
+      <span [ngClass]="{ 'pl-1 text-green-700': !passwordSpecialCharactersError }" class="material-icons">
+        task_alt
+      </span>
+      }
+    </div>
+  </div>
+</div>
+}
+}
+
+<!-- Date input -->
+@if (type == 'date') {
+<mat-form-field appearance="outline" class="w-full {{ extraStyles }}">
+  <mat-icon matIconPrefix class="theme-fill" svgIcon="calendar" class="text-lg"></mat-icon>
+  <input matInput [class.hasError]="control && control.invalid && control.touched" [formControl]="control"
+    [matDatepicker]="datePicker" [min]="minDate" [max]="maxDate" [placeholder]="placeholder"
+    (dateChange)="dateChangeEvent($event)" />
+  <mat-datepicker-toggle matIconSuffix [for]="datePicker">
+    <mat-icon class="theme-fill" matDatepickerToggleIcon>expand_more</mat-icon>
+  </mat-datepicker-toggle>
+  <mat-datepicker #datePicker></mat-datepicker>
+</mat-form-field>
+}
+
+<!-- Time input -->
+@if (type == 'time') {
+<mat-form-field appearance="outline" class="w-full">
+  <mat-icon matIconPrefix class="font-extralight text-lg">schedule</mat-icon>
+  <input type="text" matInput [class.hasError]="control && control.invalid && control.touched"
+    [ngxMatTimepicker]="timepicker" [format]="12" readonly [formControl]="control" />
+  <mat-icon matSuffix>expand_more</mat-icon>
+</mat-form-field>
+
+<ngx-mat-timepicker #timepicker [enableKeyboardInput]="true"
+  (timeChanged)="timeChangeEvent($event)"></ngx-mat-timepicker>
+}
+
+<!-- select -->
+@if (type == 'select') {
+<mat-form-field appearance="outline" class="w-[100%] {{ extraStyles }} font-primary" [floatLabel]="'auto'"
+  [class.hasError]="control && control.invalid && control.touched" [subscriptSizing]="'fixed'">
+  <mat-select [formControl]="control" name="target" [placeholder]="placeholder" [ariaReadOnly]="readonly"
+    (selectionChange)="onSelectionChange($event)" [multiple]="multiSelect">
+    @if (groupBy) {
+      @for (grouping of groupedSelectOptions; track grouping.group) {
+        <mat-optgroup [label]="grouping.group">
+          @for (option of grouping.options; track $index) {
+          <mat-option [value]="option[key] ? option[key] : option">{{
+            option[label] ? option[label] : option
+            }}</mat-option>
+          }
+        </mat-optgroup>
+      }
+    } @else {
+      @for (option of selectOptions; track $index) {
+      <mat-option [value]="option[key] ? option[key] : option">{{
+        option[label] ? option[label] : option
+        }}</mat-option>
+      }
+    }
+  </mat-select>
+  @if (locked) {
+    <mat-icon svgIcon="input-lock" matSuffix style="width: 14px; height: 14px"></mat-icon>
+  } @else {
+    <mat-icon class="theme-fill" matSuffix class="mat-mdc-select-icon">expand_more</mat-icon>
+  }
+</mat-form-field>
+}
+
+<!-- radio -->
+@if (type == 'radio') {
+<mat-radio-group [formControl]="control" class="w-max flex justify-between items-center gap-x-1 {{ extraStyles }}"
+  [ngClass]="{
+      'readonly-radio': readonly,
+    }" [class.no-error]="control && control.dirty && !control.errors" (change)="onRadioChange($event)">
+  @for (option of selectOptions; track $index) {
+  <mat-radio-button [value]="option">{{
+    option[label] ? option[label] : option
+    }}</mat-radio-button>
+  }
+</mat-radio-group>
+}
+
+<!-- Telephone input -->
+@if (type == 'phone') {
+<ngx-material-intl-tel-input
+  [enablePlaceholder]="true"
+  [enableSearch]="false"
+  [visibleCountries]="['ng']"
+  [hidePhoneIcon]="true"
+  name="phone"
+  [ariaPlaceholder]="placeholder"
+  [ngClass]="{
+    'border-red-600': control && control.dirty && control.errors
+  }"
+  [fieldControl]="control"
+  [class.hasError]="control && control.invalid && control.touched"
+  (currentValue)="onPhoneNumberInput($event)"
+  ></ngx-material-intl-tel-input>
+}
+
+@if (control && ((control.invalid && control.touched) || control.dirty)) {
+<div class="mt-2"></div>
+@if (control.errors?.['required']) {
+<p>Field is required</p>
+}
+@if (control.errors?.['pattern']) {
+<p>Field does not match required pattern</p>
+}
+@if (type !== 'accountNumber' && control.errors?.['minlength']) {
+<p>Input must not be less than {{ minLength }} characters</p>
+}
+@if (control.errors?.['maxlength']) {
+<p>Input must be limited to {{ maxLength }} characters</p>
+}
+@if (control.errors?.['email']) {
+<p>You must enter a valid email</p>
+}
+@if (control.errors?.['min']) {
+<p>Value cannot be lesser than {{ min }}</p>
+}
+@if (control.errors?.['max']) {
+<p>Value cannot be more than {{ max }}</p>
+}
+@if (control.errors?.['mismatch']) {
+<p>Password do not match</p>
+}
+@if (control.errors?.['noMatch']) {
+<p>Password do not match</p>
+}
+@if (control.errors?.['pastDate']) {
+<p>Date cannot be in the past</p>
+}
+@if (control.errors?.['invalidDate'] || control.errors?.['matDatepickerParse']) {
+<p>Enter a valid date</p>
+}
+@if (control.errors?.['dateTimeMin']) {
+<p>Date Time value must after {{ minDate | date: 'medium' }}</p>
+}
+@if (control.errors?.['emailTaken']) {
+<p>Email Taken! Please try another.</p>
+}
+}

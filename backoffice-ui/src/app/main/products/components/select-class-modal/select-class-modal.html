@@ -1,0 +1,72 @@
+<div class="p-6 bg-modal-bg rounded-2xl w-[342px] max-w-full relative">
+  <button
+    type="button"
+    class="absolute top-4 right-4 w-8 h-8 rounded-lg border border-input-border flex items-center justify-center bg-transparent cursor-pointer"
+    (click)="close()"
+  >
+    <mat-icon style="font-size: 16px; width: 16px; height: 16px" class="theme-fill">close</mat-icon>
+  </button>
+
+  <p class="!font-bold !text-heading">Select a Class</p>
+  <p class="!text-xs text-label font-light mt-2">Select a category class to continue.</p>
+
+  <div class="mt-6 flex flex-col">
+    @if (loading()) {
+      @for (i of [1, 2]; track $index) {
+        <ngx-skeleton-loader
+          animation="progress"
+          [theme]="{ 'border-radius': '8px', height: '48px', margin: '0 0 8px' }"
+        ></ngx-skeleton-loader>
+      }
+    } @else if (classOptions().length === 0) {
+      <p class="!text-xs text-label">
+        Category classes couldn’t be loaded. Close this window and try again.
+      </p>
+    }
+    @for (categoryClass of classOptions(); track categoryClass; let last = $last) {
+      <button
+        type="button"
+        class="w-full flex items-center justify-between gap-3 py-4 bg-transparent border-0 cursor-pointer text-left"
+        [class.border-b]="!last"
+        [class.border-input-border]="!last"
+        (click)="select(categoryClass)"
+      >
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+            <mat-icon class="theme-fill" style="width: 25px; height: 25px" 
+            [svgIcon]="categoryClass === 'FIXED_TENOR' ? 'lock' : 'calculator'">
+            </mat-icon>
+          </span>
+          <span class="!text-sm !text-color-text">{{ categoryClass | codeLabel }}</span>
+        </div>
+
+        <span
+          class="w-4 h-4 rounded-full border-2 border-primary flex items-center justify-center shrink-0"
+        >
+          @if (selectedClass() === categoryClass) {
+            <span class="w-2 h-2 rounded-full bg-primary"></span>
+          }
+        </span>
+      </button>
+    }
+  </div>
+
+  @if (selectedClass() && selectedClassOptions().length) {
+    <div class="mt-2 bg-primary/10 rounded-[10px] p-4" >
+      <p class="!text-xs !text-color-text pb-2 border-b border-input-border">You can create any of these categories:</p>
+      <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2">
+        @for (option of selectedClassOptions(); track option.categoryName; let last = $last) {
+          <span class="!text-sm !text-color-text">• {{ option.categoryName | codeLabel }}</span>
+        }
+      </div>
+    </div>
+  }
+
+  <app-custom-button
+    type="button"
+    text="Continue"
+    extraStyles="mt-6"
+    [disabled]="!selectedClass()"
+    (btnClicked)="continue()"
+  ></app-custom-button>
+</div>

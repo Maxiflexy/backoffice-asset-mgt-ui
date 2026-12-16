@@ -1,0 +1,22 @@
+<div class="mt-8" animate.enter="slide-in-left">
+  <div class="grid md:grid-cols-3 gap-4">
+    @for (item of menu; track $index) {
+      @if (item.show) {
+        <div class="card bg-gray !rounded-[16px]">
+          <p class="!text-white !font-medium">{{item.title}}</p>
+
+          <p class="mt-4 !text-xs text-wrap !text-[#B5B2AE]">
+            {{item.subtitle}}
+        </p>
+
+        <h5
+          (click)="proceed(item.route)"
+          class="!text-sm !text-primary !font-normal hover:underline cursor-pointer text-end mt-4"
+        >
+          {{item.routText}} <mat-icon style="height: 10px" svgIcon="arrow-right"></mat-icon>
+        </h5>
+        </div>
+      }
+    }
+  </div>
+</div>

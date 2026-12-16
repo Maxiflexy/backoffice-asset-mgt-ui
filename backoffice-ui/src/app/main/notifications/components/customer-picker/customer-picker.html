@@ -1,0 +1,106 @@
+<app-custom-modal heading="Select Customers">
+  <div body>
+    <div class="mb-4">
+      <app-custom-input
+        placeholder="Search by name, email or customer ID"
+        [control]="searchControl"
+      ></app-custom-input>
+    </div>
+
+    <app-custom-table>
+      <thead thead>
+        <tr>
+          <th>
+            <mat-checkbox
+              [checked]="isAllCurrentPageSelected()"
+              [indeterminate]="isIndeterminate()"
+              (change)="toggleSelectAll($event.checked)"
+              [disabled]="loadingData() || !data || data.length === 0"
+            ></mat-checkbox>
+          </th>
+          <th>Customer ID</th>
+          <th>Customer Name</th>
+          <th>Email Address</th>
+          <th>Phone Number</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody tbody>
+        @if (loadingData()) {
+          @for (i of [0, 1, 2, 3, 4]; track $index) {
+            <tr>
+              <td colspan="6">
+                <ngx-skeleton-loader
+                  animation="progress"
+                  [theme]="{
+                    'border-radius': '4px',
+                    height: '44px',
+                    margin: '0',
+                    width: '100%',
+                    'background-color': 'var(--background)',
+                  }"
+                ></ngx-skeleton-loader>
+              </td>
+            </tr>
+          }
+        } @else if (data && data.length > 0) {
+          @for (customer of data; track customer.id) {
+            <tr
+              class="cursor-pointer"
+              (click)="toggleCustomer(customer, !isSelected(customer))"
+            >
+              <td (click)="$event.stopPropagation()">
+                <mat-checkbox
+                  [checked]="isSelected(customer)"
+                  (change)="toggleCustomer(customer, $event.checked)"
+                ></mat-checkbox>
+              </td>
+              <td>{{ customer.id }}</td>
+              <td>{{ customer.name }}</td>
+              <td>{{ customer.email }}</td>
+              <td>{{ customer.phoneNumber }}</td>
+              <td>
+                <span
+                  class="status"
+                  [class.success]="customer.status === 'ACTIVE'"
+                  [class.fail]="customer.status === 'DISABLED'"
+                >
+                  <span></span>
+                  {{ customer.status | titlecase }}
+                </span>
+              </td>
+            </tr>
+          }
+        } @else {
+          <tr>
+            <td colspan="6">
+              <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </app-custom-table>
+
+    <app-pagination
+      [element]="element"
+      [start]="start"
+      [end]="end"
+      [total]="total"
+      [pageSize]="pageSize"
+      [currentPage]="page + 1"
+      (changePage)="pageChanged($event)"
+    ></app-pagination>
+  </div>
+
+  <div button class="w-full flex items-center justify-between gap-4">
+    <span class="text-sm text-color-text-secondary">
+      {{ selectedCount() }} {{ selectedCount() === 1 ? 'customer' : 'customers' }} selected
+    </span>
+    <app-custom-button
+      text="Confirm Selection"
+      extraStyles="!h-[40px]"
+      (btnClicked)="confirm()"
+    ></app-custom-button>
+  </div>
+</app-custom-modal>

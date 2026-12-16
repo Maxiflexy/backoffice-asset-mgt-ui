@@ -1,0 +1,34 @@
+<app-tab-wizard [items]="tabs">
+  <div class="flex items-center gap-3" button>
+
+    @if (false) {
+      <div class="flex items-center gap-3">
+        <p class="text-sm">Enable user 2FA</p>
+        <mat-slide-toggle>
+        </mat-slide-toggle>
+        <div class="h-8 w-[1px] bg-gray-300"></div>
+      </div>
+    }
+
+    @if (activeSegment === 'users') {
+      <app-custom-button
+        appFeatureDisplay [featureDisplay]="[permissions.INVITE_BACKOFFICE_USER, permissions.MANAGE_BACKOFFICE_USER]" featureDisplayMode="ANY"
+        animate.enter="fade-in"
+        icon="sms"
+        text="Invite New User"
+        extraStyles="text-sm font-medium !h-[38px]"
+        (btnClicked)="inviteUser()"
+      ></app-custom-button>
+    } @else {
+      <app-custom-button
+      appFeatureDisplay [featureDisplay]="[permissions.CREATE_ROLE, permissions.MANAGE_ROLE]" featureDisplayMode="ANY"
+        animate.enter="fade-in"
+        icon="add"
+        text="Create New Role"
+        extraStyles="text-sm font-medium !h-[38px]"
+        (btnClicked)="createRole()"
+      ></app-custom-button>
+    }
+  </div>
+</app-tab-wizard>
+<router-outlet></router-outlet>

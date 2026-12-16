@@ -1,0 +1,18 @@
+@if (context.record(); as record) {
+  <div class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5" animate.enter="fade-out">
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Tax residence country</p>
+      <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="record.taxResidenceCountry || '—'">{{ record.taxResidenceCountry || '—' }}</p>
+    </div>
+
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Tax Identification Number (TIN)</p>
+      <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="record.taxIdentificationNumber || '—'">{{ record.taxIdentificationNumber || '—' }}</p>
+    </div>
+
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Tax information completed</p>
+      <p class="!text-[13px] !font-semibold !text-heading">{{ record.taxInformationCompleted ? 'Yes' : 'No' }}</p>
+    </div>
+  </div>
+}

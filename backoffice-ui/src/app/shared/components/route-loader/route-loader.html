@@ -1,0 +1,30 @@
+@if (routeLoaderService.isLoading()) {
+  <div
+    class="route-loader-track"
+    [class.fade-out]="routeLoaderService.isFadingOut()"
+    role="progressbar"
+    [attr.aria-valuenow]="routeLoaderService.progress()"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-label="Navigating to page"
+  >
+    <div
+      class="route-loader-bar"
+      [style.width.%]="routeLoaderService.progress()"
+    >
+      <div class="route-loader-glow"></div>
+    </div>
+  </div>
+
+  @if (routeLoaderService.showSlowIndicator()) {
+    <div
+      class="route-loader-pill"
+      [class.fade-out]="routeLoaderService.isFadingOut()"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="route-loader-spinner" aria-hidden="true"></div>
+      <span class="route-loader-text">Loading page...</span>
+    </div>
+  }
+}

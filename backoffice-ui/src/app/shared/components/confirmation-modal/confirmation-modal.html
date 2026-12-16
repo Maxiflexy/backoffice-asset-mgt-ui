@@ -1,0 +1,23 @@
+<div class="p-[40px] bg-modal-bg stripe">
+  <div class="flex flex-col items-center">
+    <mat-icon svgIcon="warning" style="width: 140px; height: 140px"></mat-icon>
+
+    <p class="!font-bold !text-heading mt-6 text-center">{{ title }}</p>
+
+    <p class="!text-xs text-label font-light mt-5 text-center leading-5">{{ description }}</p>
+  </div>
+
+  <app-custom-button
+    extraStyles="mt-8 outline !text-xs"
+    [text]="cancelBtnText"
+    (click)="onClose()"
+  ></app-custom-button>
+
+  <app-custom-button
+    extraStyles="mt-4 !font-medium !bg-danger !text-white !text-xs"
+    [text]="confirmBtnText"
+    (btnClicked)="confirm()"
+    [loading]="dataService.data()?.loading"
+    [disabled]="dataService.data()?.loading"
+  ></app-custom-button>
+</div>

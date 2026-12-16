@@ -1,0 +1,86 @@
+<section class="app-nav" [class.collapsed]="isCollapsed">
+  <div class="my-5">
+    <div class="logo mb-4">
+      <div class="logo-container">
+        <img [src]="clientLogo" alt="Logo" class="logo-img" />
+      </div>
+    </div>
+  </div>
+
+  <mat-nav-list>
+    @for (item of menuItems; track $index) {
+      <mat-list-item
+        [routerLink]="item.enabled ? item.route : null"
+        routerLinkActive="list-item-active"
+        [routerLinkActiveOptions]="{ exact: false }"
+        [matTooltip]="isCollapsed ? item.name : ''"
+        matTooltipPosition="right"
+        [matTooltipDisabled]="!isCollapsed"
+        [ngClass]="{
+          disabled: item.enabled == undefined || !item.enabled,
+          '!hidden': !item.show,
+        }"
+        class="relative mb-2 transition-all duration-500"
+      >
+        <a class="menu-item-link">
+          <div class="menu-item">
+            <mat-icon mat-list-icon class="menu-icon" [svgIcon]="item.route"></mat-icon>
+            <span class="menu-label transition-all duration-500">{{ item.name }}</span>
+          </div>
+        </a>
+        @if (!item.enabled) {
+          <span class="soon-badge">soon</span>
+        }
+      </mat-list-item>
+    }
+
+    <div class="nav-spacing"></div>
+
+    <hr class="mt-6 mb-4 border-input-border" />
+
+ 
+
+       <div class="profile-container mt-8 mb-6 flex items-center justify-between px-4">
+      <button
+        mat-icon-button
+        class="logout-btn"
+        type="button"
+        aria-label="Theme"
+        [matTooltip]="isCollapsed ? 'Dark Mode' : ''"
+        matTooltipPosition="right"
+        [matTooltipDisabled]="!isCollapsed"
+      >
+        <mat-icon mat-list-icon class="logout-icon theme-fill" svgIcon="theme"></mat-icon>
+
+        <span class=" menu-label text-color-text inline-block ml-4">Dark mode</span>
+
+
+         <mat-slide-toggle
+            [checked]="!modeChecked"
+            (change)="toggleMode($event)"
+            class="example-margin menu-label ml-4"
+          >
+          </mat-slide-toggle>
+
+      </button>
+    </div>
+
+    <div class="profile-container mt-8 mb-6 flex items-center justify-between px-4">
+      <button
+       (click)="logout()"
+        mat-icon-button
+        class="logout-btn cursor-pointer"
+        type="button"
+        role="button"
+        aria-label="Log out"
+        [matTooltip]="isCollapsed ? 'Log out' : ''"
+        matTooltipPosition="right"
+        [matTooltipDisabled]="!isCollapsed"
+      >
+        <mat-icon mat-list-icon  class="logout-icon theme-fill" svgIcon="logout"></mat-icon>
+        <span class=" menu-label text-color-text inline-block ml-4">Log out</span>
+      </button>
+    </div>
+ 
+  </mat-nav-list>
+</section>

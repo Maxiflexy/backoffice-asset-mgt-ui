@@ -1,0 +1,82 @@
+<div class="flex items-center justify-between flex-wrap gap-4">
+  <app-custom-back-button [data]="['Edit Default Limits']"></app-custom-back-button>
+</div>
+
+<div class="mt-8 max-w-[560px]">
+  <form [formGroup]="form">
+
+    <fieldset class="mb-6">
+      <legend class="!text-sm !font-semibold !text-heading mb-3">Funding</legend>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label>Global Amount</label>
+          <app-custom-input
+            placeholder="Enter global amount"
+            type="number"
+            [control]="getControl('fundingGlobalAmount')"
+          ></app-custom-input>
+        </div>
+        <div>
+          <label>Default Amount</label>
+          <app-custom-input
+            placeholder="Enter default amount"
+            type="number"
+            [control]="getControl('fundingDefaultAmount')"
+          ></app-custom-input>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-6">
+      <legend class="!text-sm !font-semibold !text-heading mb-3">Disbursement</legend>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label>Global Amount</label>
+          <app-custom-input
+            placeholder="Enter global amount"
+            type="number"
+            [control]="getControl('disbursementGlobalAmount')"
+          ></app-custom-input>
+        </div>
+        <div>
+          <label>Default Amount</label>
+          <app-custom-input
+            placeholder="Enter default amount"
+            type="number"
+            [control]="getControl('disbursementDefaultAmount')"
+          ></app-custom-input>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-6">
+      <legend class="!text-sm !font-semibold !text-heading mb-3">Portfolio Value</legend>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label>Global Amount</label>
+          <app-custom-input
+            placeholder="Enter global amount"
+            type="number"
+            [control]="getControl('portfolioValueGlobalAmount')"
+          ></app-custom-input>
+        </div>
+        <div>
+          <label>Default Amount</label>
+          <app-custom-input
+            placeholder="Enter default amount"
+            type="number"
+            [control]="getControl('portfolioValueDefaultAmount')"
+          ></app-custom-input>
+        </div>
+      </div>
+    </fieldset>
+
+    <app-custom-button
+      extraStyles="w-full mt-2"
+      text="Save Default Limits"
+      [disabled]="form.invalid || limitsStore.saving()"
+      [loading]="limitsStore.saving()"
+      (btnClicked)="proceed()"
+    ></app-custom-button>
+  </form>
+</div>

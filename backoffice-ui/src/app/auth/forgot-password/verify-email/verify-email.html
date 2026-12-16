@@ -1,0 +1,18 @@
+<div>
+  <app-custom-back-button></app-custom-back-button>
+
+  <div class="mt-5">
+    <h3>Verify email address</h3>
+    <p class="subheading mt-6">
+      {{ dataService.data()?.description || 'We’ve sent a code to the first email address you provided.' }}
+    </p>
+
+    <div class="mt-8">
+      <app-custom-otp-input [otpLength]="otpLength" [sendingOtp]="authStore.loading()"
+        (onOtpComplete)="otpValue($event)" (onResendOtp)="resendOtp()"></app-custom-otp-input>
+    </div>
+
+    <app-custom-button extraStyles="mt-8" text="Proceed" [disabled]="!isOtpComplete || authStore.loading()"
+      [loading]="authStore.loading()" (btnClicked)="proceed()"></app-custom-button>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+<div class="chart-detail-modal">
+  <div class="modal-header">
+    <h3 class="modal-title">{{ data.title }}</h3>
+    <span class="period-badge">{{ data.period }}</span>
+    <button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+  <div class="chart-container">
+    <canvas #detailCanvas></canvas>
+  </div>
+</div>

@@ -1,0 +1,137 @@
+<div class="flex items-center justify-between flex-wrap gap-4">
+  <app-custom-back-button
+    [data]="['Products', productName() || 'Product', 'NAV Pricing']"
+    (click)="goBack()"
+  ></app-custom-back-button>
+
+  <app-custom-button
+    icon="add"
+    text="Publish NAV"
+    extraStyles="!h-[35px] !text-xs"
+    (btnClicked)="toggleUploadForm()"
+  ></app-custom-button>
+</div>
+
+<div class="mt-6 bg-primary/8 card">
+  <div class="flex flex-wrap items-center gap-x-10 gap-y-4">
+    <div class="min-w-0">
+      <p class="!text-xs">Product</p>
+      <h5 class="!text-sm !font-semibold mt-1 truncate" [title]="productName()">
+        {{ productName() || '—' }}
+      </h5>
+    </div>
+    <div class="min-w-0">
+      <p class="!text-xs">Product ID</p>
+      <p class="!text-sm !font-semibold mt-1 !text-heading truncate" [title]="productId()">
+        {{ productId() }}
+      </p>
+    </div>
+  </div>
+</div>
+
+@if (showUploadForm()) {
+  <div class="mt-6 bg-primary/8 card max-w-lg">
+    <h5 class="!text-sm !font-semibold mb-5">Publish NAV Price</h5>
+    <form [formGroup]="form" class="flex flex-col gap-4">
+      <div>
+        <label>Effective Date</label>
+        <app-custom-input
+          type="date"
+          placeholder="Select date"
+          [minDate]="today"
+          [control]="getControl('effectiveDate')"
+        ></app-custom-input>
+      </div>
+      <div>
+        <label>NAV Price per Unit</label>
+        <app-custom-input
+          type="number"
+          placeholder="eg. 50.00"
+          [min]="0"
+          [control]="getControl('unitPrice')"
+        ></app-custom-input>
+      </div>
+      <div class="flex gap-4 mt-2">
+        <app-custom-button
+          text="Cancel"
+          extraStyles="outline flex-1"
+          [type]="'button'"
+          (btnClicked)="toggleUploadForm()"
+        ></app-custom-button>
+        <app-custom-button
+          text="Publish NAV"
+          extraStyles="flex-1"
+          [type]="'button'"
+          [loading]="navStore.uploading()"
+          [disabled]="navStore.uploading() || form.invalid"
+          (btnClicked)="submit()"
+        ></app-custom-button>
+      </div>
+    </form>
+  </div>
+}
+
+<!-- <div class="mt-6"> -->
+<div class="mt-6 bg-table-bg card" animate.enter="slide-in-left">
+
+  @if (navStore.error()) {
+    <div class="bg-primary/8 card flex flex-col items-center gap-3 py-10">
+      <p class="!text-sm !font-semibold">Unable to load NAV pricing</p>
+      <p class="!text-xs text-label text-center max-w-[320px]">{{ navStore.error() }}</p>
+      <app-custom-button
+        text="Try again"
+        width="auto"
+        extraStyles="!bg-primary/8 !text-primary !text-xs !h-[35px] !px-6"
+        [type]="'button'"
+        (btnClicked)="retry()"
+      ></app-custom-button>
+    </div>
+  } @else {
+    <app-custom-table>
+      <thead thead>
+        <tr>
+          <th>Effective Date</th>
+          <th>NAV Price per Unit</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody tbody>
+        @if (navStore.loading()) {
+          @for (i of [0, 1, 2, 3, 4]; track i) {
+            <tr>
+              <td><ngx-skeleton-loader animation="progress" [theme]="skeletonTheme"></ngx-skeleton-loader></td>
+              <td><ngx-skeleton-loader animation="progress" [theme]="skeletonTheme"></ngx-skeleton-loader></td>
+              <td><ngx-skeleton-loader animation="progress" [theme]="skeletonTheme"></ngx-skeleton-loader></td>
+            </tr>
+          }
+        } @else if (navHistory().length === 0) {
+          <tr>
+            <td colspan="3">
+              <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+            </td>
+          </tr>
+        } @else {
+          @for (entry of navHistory(); track $index) {
+            <tr>
+              <td>{{ formatDate(entry.effectiveDate) }}</td>
+              <td>{{ entry.unitPrice | number: '1.2-2' }}</td>
+              <td>{{ sourceLabel(entry.navPriceSource) }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </app-custom-table>
+
+    @if (!navStore.loading() && totalElements() > 0) {
+      <app-pagination
+        [element]="totalPages()"
+        [start]="start()"
+        [end]="end()"
+        [total]="totalElements()"
+        [pageSize]="pageSize"
+        [currentPage]="pageNumber() + 1"
+        (changePage)="pageChanged($event)"
+      ></app-pagination>
+    }
+  }
+</div>

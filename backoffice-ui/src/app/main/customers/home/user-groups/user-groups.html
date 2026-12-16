@@ -1,0 +1,60 @@
+<div class="mt-8" animate.enter="slide-in-left">
+  <div class="grid md:grid-cols-3 gap-4">
+
+        @if (customerStore.loading()) {
+    @for (item of [1,2,3]; track $index) {
+    <div class="card bg-gray flex flex-col justify-between">
+      <ngx-skeleton-loader animation="progress"
+        [theme]="{ 'border-radius': '4px', height: '20px', 'margin': '0'}"></ngx-skeleton-loader>
+
+      <ngx-skeleton-loader animation="progress"
+        [theme]="{ 'border-radius': '4px', height: '20px', 'margin-top': '1rem' }"></ngx-skeleton-loader>
+
+      <div class="flex flex-col items-start gap-2 lg:flex-row lg:items-center lg:justify-between mt-4">
+        <ngx-skeleton-loader animation="progress"
+          [theme]="{ 'border-radius': '4px', height: '20px', 'margin': '0' }"></ngx-skeleton-loader>
+
+        <ngx-skeleton-loader animation="progress"
+          [theme]="{ 'border-radius': '4px', height: '20px', 'margin': '0' }"></ngx-skeleton-loader>
+      </div>
+    </div>
+    }
+  } @else {
+    @for (group of userGroups(); track $index) {
+      <div class="card bg-gray">
+        <div class="flex items-center justify-between">
+          <p class="!text-white !font-medium">{{ group.name }}</p>
+          <div class="flex items-center gap-4">
+            <span class="cursor-pointer" (click)="viewGroupDetails(group.id)">
+              <mat-icon svgIcon="eye-white" style="width: 16px"></mat-icon>
+            </span>
+            <span class="cursor-pointer">
+              <mat-icon svgIcon="more-white" style="width: 16px"></mat-icon>
+            </span>
+          </div>
+        </div>
+
+        <p class="mt-4 !text-xs text-wrap !text-[#B5B2AE]">
+          Transaction Limit <span class="ml-2 font-semibold">{{ group.transactionLimit | currency: 'NGN': 'symbol-narrow' }}</span>
+        </p>
+
+        <div
+          class="flex flex-col items-start gap-2 lg:flex-row lg:items-center lg:justify-between mt-4"
+        >
+          <p
+            class="!text-[#DCDAD6] !font-medium !rounded-[6px] !border border-[#8F8C89] !px-3 !py-1 !text-xs truncate"
+          >
+            {{ group.customerCount + ' ' + (group.customerCount === 1 ? 'Customer' : 'Customers') }}
+          </p>
+
+          <app-custom-button
+          appFeatureDisplay [featureDisplay]="[permissions.MANAGE_USER_GROUP]" featureDisplayMode="ANY"
+            extraStyles="!bg-primary/8 !text-primary !text-xs !h-[38px]"
+            text="Add customer"
+            (btnClicked)="addCustomer(group)"
+          ></app-custom-button>
+        </div>
+      </div>
+    }}
+  </div>
+</div>

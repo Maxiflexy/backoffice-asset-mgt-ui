@@ -1,0 +1,69 @@
+<div class="mt-4">
+  <app-custom-table>
+    <thead thead>
+      <tr>
+        <th>Customer Name</th>
+        <th>KYC Progress</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody tbody>
+      @if (loadingData()) {
+        @for (i of [0, 1, 2]; track $index) {
+          <tr>
+            <td colspan="6">
+              <ngx-skeleton-loader
+                animation="progress"
+                [theme]="{
+                  'border-radius': '4px',
+                  height: '50px',
+                  margin: '0',
+                  width: '100%',
+                  'background-color': 'var(--background)',
+                }"
+              ></ngx-skeleton-loader>
+            </td>
+          </tr>
+        }
+      } @else if (data && data.length > 0) {
+        @for (row of data; track $index) {
+          <tr>
+            <td>{{ row.fullName || '—' }}</td>
+            <td>
+              <span class="!text-xs !font-medium flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" [style.background]="stepColor(row.nextKycStep)"></span>
+                {{ row.nextKycStep ? formatLabel(row.nextKycStep) : 'None' }}
+              </span>
+            </td>
+            <td>{{ activityDate(row) ? (activityDate(row) | date: 'medium') : '—' }}</td>
+
+            <td class="flex">
+              <button (click)="viewCustomer(row)" class="cursor-pointer">
+                <mat-icon class="theme-fill" svgIcon="eye" style="width: 16px; height: 16px"></mat-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      } @else {
+        <tr>
+          <td colspan="6">
+            <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </app-custom-table>
+
+  <div>
+    <app-pagination
+      [element]="element"
+      [start]="start"
+      [end]="end"
+      [total]="total"
+      [pageSize]="pageSize"
+      [currentPage]="page + 1"
+      (changePage)="pageChanged($event)"
+    ></app-pagination>
+  </div>
+</div>

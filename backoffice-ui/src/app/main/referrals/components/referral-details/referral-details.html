@@ -1,0 +1,40 @@
+<app-custom-modal heading="Referral details">
+  <div body>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Referrer's First Name</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ referral.referrerFirstName || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Referrer's Last Name</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ referral.referrerLastName || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Referrer's Code</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ referral.referrerCode || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Referred's First Name</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ referral.referredFirstName || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Referred's Last Name</p>
+      <p class="!text-sm !text-sidebar-text text-right">{{ referral.referredLastName || '--' }}</p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Referred Onboarding date</p>
+      <p class="!text-sm !text-sidebar-text text-right">
+        {{ (referral.referredOnboardingDate | mdate: 'DD MMM, YYYY, h:mm a') || '--' }}
+      </p>
+    </div>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Referred Purchase</p>
+      <span class="status" [class.success]="referral.referredPurchase" [class.fail]="!referral.referredPurchase">
+        <span></span>
+        {{ referral.referredPurchase ? 'Yes' : 'No' }}
+      </span>
+    </div>
+  </div>
+  <div button class="w-full">
+    <app-custom-button text="Close" extraStyles="outline w-full" matDialogClose></app-custom-button>
+  </div>
+</app-custom-modal>

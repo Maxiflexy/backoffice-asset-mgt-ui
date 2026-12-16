@@ -1,0 +1,63 @@
+<app-custom-modal heading="Add social links">
+  <div body>
+    <div>
+      <form [formGroup]="form">
+        <div>
+          <label class="mb-2">X (formerly Twitter)</label>
+          <app-custom-input
+            placeholder="x.com/blackcodasset"
+            [control]="getControl('twitter')"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label class="mb-2">Linkedin</label>
+          <app-custom-input
+            placeholder="linkedin.com/blackcodasset"
+            [control]="getControl('linkedin')"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label class="mb-2">Facebook</label>
+          <app-custom-input
+            placeholder="facebook.com/blackcodasset"
+            [control]="getControl('facebook')"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label class="mb-2">Instagram</label>
+          <app-custom-input
+            placeholder="instagram.com/blackcodasset"
+            [control]="getControl('instagram')"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label class="mb-2">WhatsApp</label>
+          <app-custom-input
+            placeholder="+2349021238432"
+            [control]="getControl('whatsapp')"
+          ></app-custom-input>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div button class="flex gap-8 w-full justify-between">
+    <div class="flex-1">
+      <app-custom-button text="Cancel" extraStyles="outline" matDialogClose></app-custom-button>
+    </div>
+
+    <div class="flex-1">
+      <app-custom-button
+        extraStyles="w-full"
+        text="Save"
+        [loading]="supportSettingsStore.savingSocialLinks()"
+        [disabled]="supportSettingsStore.savingSocialLinks() || form.invalid"
+        (btnClicked)="proceed()"
+      ></app-custom-button>
+    </div>
+  </div>
+</app-custom-modal>

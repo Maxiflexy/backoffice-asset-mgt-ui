@@ -1,0 +1,91 @@
+<div animate.enter="slide-in-left">
+  <div class="flex items-center justify-between">
+    <app-custom-back-button [data]="['Support Settings']"></app-custom-back-button>
+  </div>
+
+  <div class="mt-8 bg-primary/8 card">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div>
+          <h5 class="!mb-1">Contacts</h5>
+          <p class="!text-sm">
+            Below are the contact information for Blackcod. You can edit these information.
+          </p>
+        </div>
+      </div>
+
+      <app-custom-button
+        text="Edit Contacts"
+        extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[35px]"
+        (btnClicked)="addContact()"
+      ></app-custom-button>
+    </div>
+
+    <div
+      class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5"
+    >
+      <div class="min-w-0">
+        <p class="flex items-center gap-1 !mb-2 !font-light !text-sm">
+          <mat-icon class="theme-fill" style="height: 15px; width: 15px" svgIcon="phone"></mat-icon
+          >Phone
+        </p>
+        <p class="!text-[13px] !font-semibold !text-heading truncate">
+          {{ contact()?.phoneNumber || '—' }}
+        </p>
+      </div>
+
+      <div class="min-w-0">
+        <p class="flex items-center gap-1 !mb-2 !font-light !text-sm">
+          <mat-icon class="theme-fill" style="height: 17px; width: 17px" svgIcon="mail"></mat-icon
+          >Email
+        </p>
+        <p class="!text-[13px] !font-semibold !text-heading break-all">
+          {{ supportEmail() || '—' }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ******* 
+                Social Links
+                                ********-->
+
+  <div class="mt-8 bg-primary/8 card">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div>
+          <h5 class="!mb-1">Social Links</h5>
+          <p class="!text-sm">
+            Below are the links to Blackcod’s social media handles. You can edit these information.
+          </p>
+        </div>
+      </div>
+
+      <app-custom-button
+        text="Edit Social Links"
+        extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[35px]"
+        (btnClicked)="addSocialLink()"
+      ></app-custom-button>
+    </div>
+
+    <div
+      class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5"
+    >
+      @for (socialLink of socialLinks(); track $index) {
+        <div class="min-w-0">
+          <p class="flex items-center gap-1 !mb-2 !font-light !text-sm">
+            <mat-icon
+              [class]="socialLink.class"
+              style="height: 15px; width: 15px"
+              [svgIcon]="socialLink.icon"
+            ></mat-icon
+            >{{ socialLink.name }}
+          </p>
+          <p class="!text-[13px] !font-semibold !text-heading break-all">
+            {{ socialLink.link || '—' }}
+          </p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

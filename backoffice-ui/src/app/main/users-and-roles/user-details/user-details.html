@@ -1,0 +1,110 @@
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <app-custom-back-button [data]="backButtonItem"></app-custom-back-button>
+
+  @if (!userStore.loading() && userDetails) {
+  <div 
+    appFeatureDisplay [featureDisplay]="[permissions.MANAGE_BACKOFFICE_USER]" featureDisplayMode="ANY"
+   class="!flex items-center gap-3 sm:gap-4 flex-wrap">
+    <app-custom-button icon="delete" text="Delete User"
+      extraStyles="!border !border-danger !text-danger !bg-transparent !h-[35px]"
+      (btnClicked)="deleteUser()"></app-custom-button>
+    <app-custom-button icon="warn" [text]="userDetails.isActive ? 'Disable user' : 'Enable user'"
+      extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[35px]"
+      (btnClicked)="toggleUser()"></app-custom-button>
+    <app-custom-button icon="edit" text="Edit user details" extraStyles="!h-[35px]"
+      (btnClicked)="editUser()"></app-custom-button>
+  </div>
+  }
+</div>
+
+<div class="mt-8 bg-primary/8 card">
+  @if (userStore.loading() && !userStore.success()) {
+  <div class="">
+    <ngx-skeleton-loader animation="progress" [theme]="{
+          'border-radius': '4px',
+          height: '50px',
+          width: '100px',
+          margin: '0',
+        }"></ngx-skeleton-loader>
+  </div>
+
+  <div class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+    @for (item of [1, 2, 3, 4, 5]; track $index) {
+    <div>
+      <ngx-skeleton-loader animation="progress" [theme]="{
+              'border-radius': '4px',
+              height: '15px',
+              width: '100px',
+              margin: '0',
+            }"></ngx-skeleton-loader>
+      <ngx-skeleton-loader animation="progress" [theme]="{
+              'border-radius': '4px',
+              height: '20px',
+              width: '100px',
+              'margin-top': '10px',
+            }"></ngx-skeleton-loader>
+    </div>
+    }
+  </div>
+
+  } @else if (userDetails) {
+  <div class="flex items-center gap-4 min-w-0">
+    <ngx-avatars [name]="userDetails.firstName + ' ' + userDetails.lastName" [round]="false" bgColor="#f6f8fa"
+      [cornerRadius]="8" [style]="{ fontSize: '16px' }" fgColor="#000000">
+    </ngx-avatars>
+
+    <div class="min-w-0">
+      <h5 class="!mb-1 truncate">{{ userDetails.firstName + ' ' + userDetails.lastName }}</h5>
+      <p class="!text-sm text-label truncate">{{ userDetails.email }}</p>
+    </div>
+  </div>
+
+  <div class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Firstname</p>
+      <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="userDetails.firstName">
+        {{ userDetails.firstName }}
+      </p>
+    </div>
+
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Lastname</p>
+      <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="userDetails.lastName">{{ userDetails.lastName }}</p>
+    </div>
+
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Email</p>
+      <p class="!text-[13px] !font-semibold !text-heading break-all" [title]="userDetails.email">
+        {{ userDetails.email }}
+      </p>
+    </div>
+
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Role</p>
+      <p class="!text-[13px] !font-semibold !text-heading break-words">{{ userDetails.roleName }}</p>
+    </div>
+
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Date Added</p>
+      <p class="!text-[13px] !font-semibold !text-heading">
+        {{ (userDetails.createdAt | mdate: 'YYYY-MM-DD | h:mm a') || '--' }}
+      </p>
+    </div>
+
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Password Exp. Date</p>
+      <p class="!text-[13px] !font-semibold !text-heading">
+        {{ userDetails.passwordExpiresAt | mdate: 'YYYY-MM-DD | h:mm a' }}
+      </p>
+    </div>
+
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Status</p>
+      <span class="status" [class.success]="userDetails.isActive" [class.fail]="!userDetails.isActive">
+        <span></span>
+        {{ userDetails.isActive ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+  </div>
+  }
+</div>

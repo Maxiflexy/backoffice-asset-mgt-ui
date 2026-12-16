@@ -1,0 +1,75 @@
+<app-custom-modal heading="Audit trail details">
+  <div body>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Id</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ charge.transactionChargeId }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Transaction Flow</p>
+      <p class="!text-sm !text-sidebar-text">{{ charge.transactionFlow | titlecase }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Transaction Channel</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ charge.transactionChannel | titlecase | removeUnderscore }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Currency</p>
+      <p class="!text-sm !text-sidebar-text">{{ charge.currency || '--' }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Fee Calculation Type</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ charge.feeCalculationType | titlecase | removeUnderscore }}
+      </p>
+    </div>
+
+    @if (charge.feeCalculationType === 'FIXED_AMOUNT') {
+      <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+        <p class="!text-xs">Fee Amount</p>
+        <p class="!text-sm !text-sidebar-text">
+          {{ charge.feeAmount | currency: charge.currency : 'symbol-narrow' }}
+        </p>
+      </div>
+    } @else {
+      <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+        <p class="!text-xs">Fee Rate</p>
+        <p class="!text-sm !text-sidebar-text">{{ charge.feeRate }}%</p>
+      </div>
+
+      <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+        <p class="!text-xs">Minimum Fee Amount</p>
+        <p class="!text-sm !text-sidebar-text">
+          {{ charge.minimumFeeAmount | currency: charge.currency : 'symbol-narrow' }}
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+        <p class="!text-xs">Maximum Fee Amount</p>
+        <p class="!text-sm !text-sidebar-text">
+          {{ charge.maximumFeeAmount | currency: charge.currency : 'symbol-narrow' }}
+        </p>
+      </div>
+    }
+  </div>
+  <div button class="flex gap-8 w-full justify-between">
+    <div class="flex-1">
+      <app-custom-button text="Close" extraStyles="outline" matDialogClose></app-custom-button>
+    </div>
+
+    <div class="flex-1">
+      <app-custom-button
+        extraStyles="w-full"
+        text="Edit Charge"
+        (btnClicked)="editCharge()"
+      ></app-custom-button>
+    </div>
+  </div>
+</app-custom-modal>

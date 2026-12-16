@@ -1,0 +1,96 @@
+<div class="mt-8 bg-table-bg card" animate.enter="slide-in-left">
+  <app-filter-header
+    searchPlaceholder="Search investment name or reference"
+    [selectOptions]="selectOptions"
+    (filterTransaction)="getTableDataByFilters($event)"
+    (newItemEvent)="handleFilterByName($event)"
+    [isAdvFilter]="true"
+    [isExportable]="false"
+    [dateRequired]="false"
+    [filterRequired]="true"
+  >
+  </app-filter-header>
+
+  <app-custom-table>
+    <thead thead>
+      <tr>
+        <th>Investment Name</th>
+        <th>Total Price</th>
+        <th>Purchase Date</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody tbody>
+      @if (loadingData()) {
+        @for (i of [0, 1, 2]; track $index) {
+          <tr>
+            @for (item of [1, 2, 3, 4, 5, 6, 7]; track $index) {
+              <td>
+                <ngx-skeleton-loader
+                  animation="progress"
+                  [theme]="{ 'border-radius': '4px', height: '20px', margin: '0' }"
+                ></ngx-skeleton-loader>
+              </td>
+            }
+          </tr>
+        }
+      } @else if (data && data.length > 0) {
+        @for (transaction of data; track transaction.id) {
+          <tr>
+            <td>{{ transaction.investmentProductName || '--' }}</td>
+            <td>
+              {{
+                transaction.totalPriceAtPurchase ?? transaction.amount
+                  | currency: 'NGN' : 'symbol-narrow'
+              }}
+            </td>
+            <td>
+              {{
+                (transaction.purchaseDate || transaction.transactionDate
+                  | mdate: 'YYYY-MM-DD, h:mm a') || '--'
+              }}
+            </td>
+            <td>
+              <span
+                class="status"
+                [class.success]="transaction.transactionStatus === transactionStatus.SUCCESS"
+                [class.fail]="transaction.transactionStatus === transactionStatus.FAILED"
+                [class.pending]="transaction.transactionStatus === transactionStatus.PENDING"
+              >
+                <span></span>
+                {{ transaction.transactionStatus | titlecase }}
+              </span>
+            </td>
+            <td class="flex">
+              <button (click)="viewDetails(transaction)" class="cursor-pointer">
+                <mat-icon
+                  class="theme-fill"
+                  svgIcon="eye"
+                  style="width: 16px; height: 16px"
+                ></mat-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      } @else {
+        <tr>
+          <td colspan="5">
+            <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </app-custom-table>
+  @if (data && data.length > 0) {
+    <app-pagination
+      [element]="element"
+      [start]="start"
+      [end]="end"
+      [total]="total"
+      [pageSize]="pageSize"
+      [currentPage]="page + 1"
+      (changePage)="pageChanged($event)"
+    ></app-pagination>
+  }
+</div>

@@ -1,0 +1,138 @@
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <app-custom-back-button [data]="['Roles', 'View']"></app-custom-back-button>
+
+  @if (!roleStore.loading() && roleDetails) {
+  <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+    <app-custom-button
+    icon="delete"
+      text="Delete Role"
+      extraStyles="!border !border-danger !text-danger !bg-transparent !h-[35px]"
+      (btnClicked)="deleteRole()"
+    ></app-custom-button>
+
+      <app-custom-button
+      icon="warn"
+      [text]="roleDetails.isEnabled ? 'Disable Role' : 'Enable Role'"
+      extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[35px]"
+      (btnClicked)="toggleRole()"
+    ></app-custom-button>
+
+    <app-custom-button
+    icon="edit"
+      text="Edit Role Details"
+      extraStyles="!h-[35px]"
+      (btnClicked)="editRole()"
+    ></app-custom-button>
+  </div>
+}
+</div>
+
+@if (roleStore.loading() && !roleStore.success()) {
+<div class="mt-8">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-primary/8 card">
+       <div>
+  <ngx-skeleton-loader animation="progress"
+        [theme]="{ 'border-radius': '4px', height: '50px', width:'100px', 'margin': '0' }"></ngx-skeleton-loader>
+  </div>
+
+      <div class="bg-primary/8 card mt-8">
+       <ngx-skeleton-loader animation="progress"
+        [theme]="{ 'border-radius': '4px', height: '30px', 'margin': '0' }"></ngx-skeleton-loader> 
+
+        <hr class="my-5 border-input-border" />
+
+        <ngx-skeleton-loader animation="progress"
+        [theme]="{ 'border-radius': '4px', height: '30px', 'margin': '0' }"></ngx-skeleton-loader> 
+      </div>
+    </div>
+
+    <div class="bg-primary/8 card">
+      <ngx-skeleton-loader animation="progress"
+        [theme]="{ 'border-radius': '12px', height: '250px', 'margin': '0' }"></ngx-skeleton-loader> 
+    </div>
+  </div>
+</div>
+}
+@else if (roleDetails) {
+<div class="mt-8">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-primary/8 card">
+      <div class="flex items-center gap-4 min-w-0">
+        <ngx-avatars
+          [name]="roleDetails.name"
+          [round]="false"
+          bgColor="#f6f8fa"
+          [cornerRadius]="8"
+          [style]="{ fontSize: '14px' }"
+          fgColor="#000000"
+        >
+        </ngx-avatars>
+
+        <div class="min-w-0">
+          <h5 class="!mb-1 !text-sm truncate">{{roleDetails.name}}</h5>
+          <p class="!text-sm text-label break-words">{{roleDetails.description}}</p>
+        </div>
+      </div>
+
+      <div class="bg-primary/8 card mt-8">
+        <div class="flex gap-2 flex-wrap">
+          @for (user of roleDetails.users; track $index) {
+            <div class="flex gap-2 border border-[#8F8C89] py-[4px] px-[8px] rounded-[6px]">
+              <p class="!text-xs mt-1 text-nowrap">{{ (user.firstName + ' ' + user.lastName) || '--' }}</p>
+              <mat-icon svgIcon="close-circle" class="theme-fill" style="width: 16px"> </mat-icon>
+            </div>
+          }
+        </div>
+
+        <hr class="my-5 border-input-border" />
+
+        <h5 class="!text-xs">Invite a new user</h5>
+        <p class="!text-xs">Enter user email to invite them.</p>
+
+        <div class="mt-4">
+          <form [formGroup]="form">
+            <div>
+            <label>First name</label>
+            <app-custom-input
+          [control]="getControl('firstName')"
+          placeholder="First name"></app-custom-input>
+          </div>
+           <div class="mt-2">
+            <label>Last name</label>
+            <app-custom-input
+          [control]="getControl('lastName')"
+          placeholder="Last name"></app-custom-input>
+          </div>
+          <div class="mt-2">
+            <label>Email address</label>
+            <app-custom-input
+          [control]="getControl('email')"
+          placeholder="Email address"></app-custom-input>
+          </div>
+
+       
+          <div class="flex mt-3">
+            <app-custom-button
+              extraStyles="outline "
+              text="Send invite"
+              (btnClicked)="sendInvite()"
+              [disabled]="form.invalid || userStore.loading()"
+              [loading]="userStore.loading()"
+            ></app-custom-button>
+          </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-primary/8 card">
+      <app-permissions
+        [permissionsData]="roleDetails.permissionCodes"
+        [selectedPermissions]="roleDetails.permissionCodes"
+        [disabled]="true"
+      ></app-permissions>
+    </div>
+  </div>
+</div>
+}

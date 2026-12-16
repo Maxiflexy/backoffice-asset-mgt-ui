@@ -1,0 +1,77 @@
+<div class="mt-8 bg-table-bg card" animate.enter="slide-in-left">
+  <app-filter-header
+    searchPlaceholder="Search action"
+    [selectOptions]="selectOptions"
+    (newItemEvent)="handleFilterByName($event)"
+    [isFilterable]="false"
+  >
+  </app-filter-header>
+
+  <app-custom-table>
+    <thead thead>
+      <tr>
+        <th>Actor’s ID</th>
+        <th>Actor’s Full Name</th>
+        <th>Action</th>
+        <th>Action Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody tbody>
+      @if (loadingData()) {
+        @for (i of [0, 1, 2]; track $index) {
+          <tr>
+            @for (item of [1, 2, 3, 4, 5]; track $index) {
+              <td>
+                <ngx-skeleton-loader
+                  animation="progress"
+                  [theme]="{ 'border-radius': '4px', height: '20px', margin: '0' }"
+                ></ngx-skeleton-loader>
+              </td>
+            }
+          </tr>
+        }
+      } @else if (data && data.length > 0) {
+        @for (audit of data; track $index) {
+          <tr>
+            <td>{{ audit.actor || audit.actorId || '--' }}</td>
+            <td>{{ audit.actorFullName || '--' }}</td>
+            <td>{{ audit.activity || (audit.action | removeUnderscore | titlecase) || '--' }}</td>
+            <td>
+              {{ (audit.createdAt | mdate: 'YYYY-MM-DD') || '--' }}&nbsp;
+              <span>|</span>
+              {{ (audit.createdAt | mdate: 'h:mm a') || '--' }}
+            </td>
+            <td class="flex">
+              <button (click)="viewDetails(audit)" class="cursor-pointer">
+                <mat-icon
+                  class="theme-fill"
+                  svgIcon="eye"
+                  style="width: 16px; height: 16px"
+                ></mat-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      } @else {
+        <tr>
+          <td colspan="6">
+            <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </app-custom-table>
+
+  <div>
+    <app-pagination
+      [element]="element"
+      [start]="start"
+      [end]="end"
+      [total]="total"
+      [pageSize]="pageSize"
+      [currentPage]="page + 1"
+      (changePage)="pageChanged($event)"
+    ></app-pagination>
+  </div>
+</div>

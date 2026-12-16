@@ -1,0 +1,307 @@
+<div class="flex items-center justify-between flex-wrap gap-4">
+  <app-custom-back-button [data]="['Products', product?.name || '']"></app-custom-back-button>
+
+  @if (product) {
+    <div class="flex items-center gap-4">
+      <app-custom-button
+        icon="warn"
+        [text]="product.enabled ? 'Disable product' : 'Enable product'"
+        extraStyles="!bg-transparent !border !border-input-border !text-color-text !text-xs !h-[35px]"
+        (btnClicked)="toggleProductStatus()"
+      ></app-custom-button>
+
+      <app-custom-button
+        text="Use as a template"
+        extraStyles="!bg-primary/8 !text-primary !text-xs !h-[35px]"
+        (btnClicked)="useAsTemplate()"
+      ></app-custom-button>
+
+      @if (categoryClass() === 'UNIT_BASED') {
+        <app-custom-button
+          text="NAV History"
+          extraStyles="!bg-primary/8 !text-primary !text-xs !h-[35px]"
+          (btnClicked)="viewNavHistory()"
+        ></app-custom-button>
+      }
+
+      <app-custom-button
+        icon="edit"
+        text="Edit product"
+        extraStyles="!h-[35px] !text-xs"
+        (btnClicked)="editProduct()"
+      ></app-custom-button>
+    </div>
+  }
+</div>
+
+@if (productStore.loading() && !product) {
+  <div class="mt-8 flex flex-col gap-6">
+    @for (i of [0, 1, 2]; track i) {
+      <div class="bg-primary/8 card">
+        <ngx-skeleton-loader
+          animation="progress"
+          [theme]="{ 'border-radius': '4px', height: '80px', margin: '0' }"
+        ></ngx-skeleton-loader>
+      </div>
+    }
+  </div>
+} @else if (product) {
+  <div class="mt-8 flex flex-col gap-6">
+    <!-- Header -->
+    <div class="bg-primary/8 card">
+      <div class="flex items-center gap-4">
+        <mat-icon svgIcon="bank" style="width: 48px; height: 48px;"></mat-icon>
+
+        <h5 class="!text-sm !font-semibold">{{ product.name }}</h5>
+      </div>
+
+      <div class="mt-8 bg-primary/7 card grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-5">
+        <div class="min-w-0">
+          <p class="!text-xs">Product Code</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading truncate" [title]="product.code">{{ product.code }}</p>
+        </div>
+        <div class="min-w-0">
+          <p class="!text-xs">Product ID</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading truncate" [title]="product.cbaProductId || '—'">{{ product.cbaProductId || '—' }}</p>
+        </div>
+        <div class="min-w-0">
+          <p class="!text-xs">Category</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading truncate" [title]="categoryLabel()">{{ categoryLabel() }}</p>
+        </div>
+        <div class="min-w-0">
+          <p class="!text-xs">Decimal Places</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">{{ product.decimalPlaces }}</p>
+        </div>
+        <div class="min-w-0">
+          <p class="!text-xs">Status</p>
+          <p
+            class="!text-sm !font-semibold mt-1 flex items-center gap-1.5 status"
+            [class.success]="product.enabled"
+            [class.fail]="!product.enabled"
+          >
+                <span></span>
+
+            {{ product.enabled ? 'Active' : 'Disabled' }}
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Holding & Redemption -->
+    <div class="bg-primary/8 card">
+      <h5 class="!text-sm !font-semibold mb-5">Holding &amp; Redemption</h5>
+      <div class="bg-primary/7 card grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-5">
+        <div>
+          <p class="!text-xs">Redemption Settlement Cycle</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">T+{{ product.redemptionSettlementCycle }}</p>
+        </div>
+        <div>
+          <p class="!text-xs">Minimum Holding Period</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">
+            {{ product.minimumHoldingPeriod }}
+            {{ unitLabel(product.cbaMinimumHoldingPeriodId) }}
+          </p>
+        </div>
+        <div>
+          <p class="!text-xs">Eligible Investor Types</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">
+            {{ resolveInvestorTypes(product.eligibleInvestorTypes) }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fees -->
+    <div class="bg-primary/8 card">
+      <h5 class="!text-sm !font-semibold mb-5">Fees</h5>
+      <div class="bg-primary/7 card grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-5">
+        <div>
+          <p class="!text-xs">Fee Calculation Type</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">
+            {{ resolveFeeCalculationType(product.feeCalculationType) }}
+          </p>
+        </div>
+        <div>
+          <p class="!text-xs">Management Fee Amount</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">
+            {{ currencySymbol() }}{{ product.managementFeeAmount | number: '1.2-2' }}
+          </p>
+        </div>
+        <div>
+          <p class="!text-xs">Performance Fee Amount</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">
+            {{ currencySymbol() }}{{ product.performanceFeeAmount | number: '1.2-2' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    @if (categoryClass() === 'FIXED_TENOR') {
+      <!-- Deposit Terms -->
+      <div class="bg-primary/8 card">
+        <h5 class="!text-sm !font-semibold mb-5">Investment Terms</h5>
+        <div class="bg-primary/7 card grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-5">
+          <div>
+            <p class="!text-xs">Minimum Deposit Amount</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">
+              {{ currencySymbol() }}{{ product.minimumDepositAmount | number: '1.2-2' }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">Deposit Amount</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">
+              {{ currencySymbol() }}{{ product.depositAmount | number: '1.2-2' }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">Maximum Deposit Amount</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">
+              {{ currencySymbol() }}{{ product.maximumDepositAmount | number: '1.2-2' }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">Minimum Deposit Term</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">
+              {{ product.minimumDepositTerm }}
+              {{ unitLabel(product.cbaMinimumDepositTermFrequencyId) }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">Maximum Deposit Term</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">
+              {{ product.maximumDepositTerm }}
+              {{ unitLabel(product.cbaMaximumDepositTermFrequencyId) }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">Annual Interest Rate</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">{{ product.annualInterestRate }}%</p>
+          </div>
+        </div>
+      </div>
+
+      @if (product.interestRateChart.slabs.length) {
+        <div class="bg-primary/8 card">
+          <div class="flex items-center justify-between mb-1">
+            <h5 class="!text-sm !font-semibold">
+              {{ product.interestRateChart.chartName || 'Interest Rate Chart' }}
+            </h5>
+            <span class="!text-xs text-label">
+              {{ product.interestRateChart.primaryGroupingByAmount ? 'By amount range' : 'By period range' }}
+            </span>
+          </div>
+          @if (product.interestRateChart.description) {
+            <p class="!text-xs text-label mb-5">{{ product.interestRateChart.description }}</p>
+          }
+
+          <div class="flex flex-col gap-3">
+            @for (slab of product.interestRateChart.slabs; track $index) {
+              <div class="bg-primary/7 card border border-input-border rounded-[10px] p-3 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                @if (product.interestRateChart.primaryGroupingByAmount) {
+                  <div>
+                    <p class="!text-xs">Amount Range</p>
+                    <p class="!text-sm !font-semibold mt-1 !text-heading">
+                      {{ currencySymbol() }}{{ slab.amountRangeFrom }} – {{ currencySymbol() }}{{ slab.amountRangeTo }}
+                    </p>
+                  </div>
+                } @else {
+                  <div>
+                    <p class="!text-xs">Period</p>
+                    <p class="!text-sm !font-semibold mt-1 !text-heading">{{ slab.fromPeriod }} – {{ slab.toPeriod }}</p>
+                  </div>
+                }
+                <div>
+                  <p class="!text-xs">Description</p>
+                  <p class="!text-sm !font-semibold mt-1 !text-heading">{{ slab.description }}</p>
+                </div>
+                <div>
+                  <p class="!text-xs">Annual Interest Rate</p>
+                  <p class="!text-sm !font-semibold mt-1 !text-heading">{{ slab.annualInterestRate }}%</p>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+
+    @if (categoryClass() === 'UNIT_BASED') {
+      <!-- Unit & Pricing -->
+      <div class="bg-primary/8 card">
+        <h5 class="!text-sm !font-semibold mb-5">Unit &amp; Pricing</h5>
+        <div class="bg-primary/7 card grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-5">
+          <div>
+            <p class="!text-xs">Unit Price</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">
+              {{ currencySymbol() }}{{ product.unitPrice | number: '1.2-2' }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">Minimum Purchase Unit</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">{{ product.minimumPurchaseUnit }}</p>
+          </div>
+          <div>
+            <p class="!text-xs">Maximum Purchase Unit</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">{{ product.maximumPurchaseUnit }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+      <!-- Interest Settings -->
+      <div class="bg-primary/8 card">
+        <h5 class="!text-sm !font-semibold mb-5">Interest Settings</h5>
+        <div class="bg-primary/7 card grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-5">
+          <div>
+            <p class="!text-xs">Interest Compounding Period</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">
+              {{ resolveOption(product.cbaInterestCompoundingPeriodId, template()?.interestCompoundingPeriodOptions) }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">Interest Posting Period</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">
+              {{ resolveOption(product.cbaInterestPostingPeriodId, template()?.interestPostingPeriodOptions) }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">Interest Calculation Type</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">
+              {{ resolveOption(product.cbaInterestCalculationTypeId, template()?.interestCalculationTypeOptions) }}
+            </p>
+          </div>
+          <div>
+            <p class="!text-xs">Days in Year</p>
+            <p class="!text-sm !font-semibold mt-1 !text-heading">
+              {{ resolveOption(product.cbaInterestCalculationDaysInYearId, template()?.interestCalculationDaysInYearOptions) }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+    <!-- Accounting -->
+    <div class="bg-primary/8 card">
+      <h5 class="!text-sm !font-semibold mb-5">Accounting</h5>
+      <div class="flex flex-col gap-5">
+        @for (groupName of accountingGroupNames; track groupName) {
+          <div>
+            <p class="!text-xs !font-semibold text-primary uppercase tracking-wide mb-3">
+              {{ groupName }}
+            </p>
+            <div class="bg-primary/7 card grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-5">
+              @for (field of accountingFieldGroups; track field.key) {
+                @if (field.group === groupName) {
+                  <div>
+                    <p class="!text-xs">{{ field.label }}</p>
+                    <p class="!text-sm !font-semibold mt-1 !text-heading">{{ accountNameFor(field.key) }}</p>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

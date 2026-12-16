@@ -1,0 +1,12 @@
+<div class="search-input">
+  <input
+    [ngModel]="searchTerm()" 
+    (ngModelChange)="searchTerm.set($any($event))"
+    class="input {{ extraStyles }}"
+    [placeholder]="searchPlaceholder"
+    type="text"
+  />
+  <span class="search-icon">
+    <mat-icon svgIcon="search"></mat-icon>
+  </span>
+</div>

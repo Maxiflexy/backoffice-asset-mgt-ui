@@ -1,0 +1,33 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - cd backoffice-ui && npm ci
+    build:
+      commands:
+        - cd backoffice-ui
+        - |
+          node - <<'EOF'
+          const fs = require('fs');
+          const config = {
+            baseUrl:             process.env.BASE_URL              || 'https://blackcod-backoffice-service.digicoreltds.com',
+            appTimeout:          Number(process.env.APP_TIMEOUT)   || 2000,
+            clientName:          process.env.CLIENT_NAME           || 'Blackcod',
+            supportEmail:        process.env.SUPPORT_EMAIL         || 'help@blackcodassetmgt.com',
+            socialLinkTwitter:   process.env.SOCIAL_LINK_TWITTER   || 'x.com/blackcodasset',
+            socialLinkInstagram: process.env.SOCIAL_LINK_INSTAGRAM || 'instagram.com/blackcod',
+            socialLinkLinkedIn:  process.env.SOCIAL_LINK_LINKEDIN  || 'linkedin.com/blackcod',
+            socialLinkFacebook:  process.env.SOCIAL_LINK_FACEBOOK  || 'facebook.com/blackcod',
+            socialLinkWhatsApp:  process.env.SOCIAL_LINK_WHATSAPP  || 'wa.link/2349021238432'
+          };
+          fs.writeFileSync('src/config/runtime-config.json', JSON.stringify(config, null, 2));
+          EOF
+        - npm run build -- --configuration production
+  artifacts:
+    baseDirectory: backoffice-ui/dist/backoffice-ui/browser
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - backoffice-ui/node_modules/**/*

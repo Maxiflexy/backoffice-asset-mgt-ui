@@ -1,0 +1,15 @@
+.active-tab {
+  background-color: var(--gray) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 10+ */
+  overflow: auto; /* Still scrollable */
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}

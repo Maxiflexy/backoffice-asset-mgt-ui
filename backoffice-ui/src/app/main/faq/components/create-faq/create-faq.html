@@ -1,0 +1,52 @@
+<app-custom-modal [heading]=" isEdit? 'Edit FAQ': 'Create FAQ'">
+  <div body>
+    <div>
+      <form [formGroup]="form">
+         <div>
+          <label class="mb-2">Product (optional)</label>
+          <app-custom-input
+          type="select"
+            placeholder="Select product"
+            [selectOptions]="products()"
+            [multiSelect]="true"
+            [control]="getControl('productIds')"
+            key="id"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label class="mb-2">Question</label>
+          <app-custom-input
+            placeholder="Enter question"
+            [control]="getControl('question')"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label class="mb-2">Answer</label>
+          <app-custom-input
+            type="textarea"
+            placeholder="Enter answer"
+            [control]="getControl('answer')"
+          ></app-custom-input>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div button class="flex gap-8 w-full justify-between">
+    <div class="flex-1">
+      <app-custom-button text="Cancel" extraStyles="outline" matDialogClose></app-custom-button>
+    </div>
+
+    <div class="flex-1">
+      <app-custom-button
+        extraStyles="w-full"
+        [text]="isEdit ? 'Update FAQ' : 'Create FAQ'"
+        [loading]="faqStore.creating() || faqStore.updating()"
+        [disabled]="(faqStore.creating() || faqStore.updating()) || form.invalid"
+        (btnClicked)="proceed()"
+      ></app-custom-button>
+    </div>
+  </div>
+</app-custom-modal>

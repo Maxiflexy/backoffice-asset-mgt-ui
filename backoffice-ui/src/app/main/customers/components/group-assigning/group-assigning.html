@@ -1,0 +1,33 @@
+<app-custom-modal heading="Assign user group">
+  <div body>
+    <div>
+      <form>
+        <div>
+          <label class="mb-2">User Groups</label>
+          <app-custom-input
+            type="select"
+            placeholder="Select user group"
+            [control]="group"
+            [selectOptions]="userGroups()"
+          ></app-custom-input>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div button class="flex gap-8 w-full justify-between">
+    <div class="flex-1">
+      <app-custom-button text="Cancel" extraStyles="outline" matDialogClose></app-custom-button>
+    </div>
+
+    <div class="flex-1">
+      <app-custom-button
+        extraStyles="w-full"
+        text="Assign"
+        [loading]="customerStore.assigning()"
+        [disabled]="!group.valid || customerStore.assigning()"
+        (btnClicked)="proceed()"
+      ></app-custom-button>
+    </div>
+  </div>
+</app-custom-modal>

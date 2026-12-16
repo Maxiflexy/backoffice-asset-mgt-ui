@@ -1,0 +1,79 @@
+<div class="mt-8 bg-table-bg card" animate.enter="slide-in-left">
+  <app-filter-header
+    searchPlaceholder="Search name, email, and customer ID"
+    [selectOptions]="selectOptions"
+    (filterTransaction)="getTableDataByFilters($event)"
+    (newItemEvent)="handleFilterByName($event)"
+    (fileSelected)="handleFileSelect()"
+    [isAdvFilter]="true"
+    [isExportable]="true"
+    [dateRequired]="false"
+    [filterRequired]="true"
+  >
+  </app-filter-header>
+
+  <app-custom-table>
+    <thead thead>
+      <tr>
+        <th>Customer’s Name</th>
+        <th>Transaction ID</th>
+        <th>Transaction Type</th> 
+        <th>Payment Amount</th>
+        <th>Payment Date</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody tbody>
+  @if (loadingData()) {
+      @for (i of [0, 1, 2]; track $index) {
+      <tr>
+        @for (item of [1,2,3,4,5,6]; track $index) {
+        <td>
+          <ngx-skeleton-loader animation="progress"
+            [theme]="{ 'border-radius': '4px', height: '20px', 'margin': '0' }"></ngx-skeleton-loader>
+        </td>
+        }
+      </tr>
+      }
+      } @else if (data && data.length > 0) {
+      @for (transaction of data; track $index) {        <tr>
+          <td>{{transaction.sourceAccountName || '----'}}</td>
+          <td>{{transaction.id}}</td>
+          <td>{{transaction.transactionType | titlecase | removeUnderscore}}</td>
+          <td>{{transaction.amount | currency: transaction.currency : 'symbol-narrow' }}</td>
+          <td>{{(transaction.transactionDate | mdate : "YYYY-MM-DD, h:mm a") || '----' }}</td>
+          <td>
+            <span class="status" [class.success]="transaction.transactionStatus === 'SUCCESS'" [class.pending]="transaction.transactionStatus === 'PENDING'" [class.fail]="transaction.transactionStatus === 'FAILED'">
+              <span></span>
+              {{transaction.transactionStatus | titlecase}}
+            </span>
+          </td>
+          <td class="flex">
+            <button (click)="viewUserDetails(transaction)" class="cursor-pointer">
+              <mat-icon
+                class="theme-fill"
+                svgIcon="eye"
+                style="width: 16px; height: 16px"
+              ></mat-icon>
+            </button>
+          </td>
+        </tr>
+      }
+      }@else {
+      <tr>
+        <td colspan="6">
+          <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </app-custom-table>
+    <div>
+      @if(data && data.length > 0) {
+    <app-pagination [element]="element" [start]="start" [end]="end" [total]="total"
+      [pageSize]="pageSize" [currentPage]="page + 1"
+      (changePage)="pageChanged($event)"></app-pagination>
+      }
+  </div>
+</div>

@@ -1,0 +1,120 @@
+<div class="" animate.enter="slide-in-left">
+  <div class="flex justify-between">
+    <app-custom-back-button [data]="['Fee Configuration']"></app-custom-back-button>
+
+    <app-custom-button
+      appFeatureDisplay
+      [featureDisplay]="[permissions.MANAGE_CHARGES, permissions.CREATE_TRANSACTION_CHARGE]"
+      featureDisplayMode="ANY"
+      animate.enter="fade-in"
+      icon="add"
+      text="Create Charge"
+      extraStyles="text-sm font-medium !h-[38px]"
+      (btnClicked)="createCharge()"
+    ></app-custom-button>
+  </div>
+
+  <div class="mt-8 grid md:grid-cols-3 gap-4">
+    @if (chargesStore.loading()) {
+      @for (item of [1, 2, 3]; track $index) {
+        <div class="card bg-gray flex flex-col justify-between">
+          <ngx-skeleton-loader
+            animation="progress"
+            [theme]="{ 'border-radius': '4px', height: '20px', margin: '0' }"
+          ></ngx-skeleton-loader>
+
+          <ngx-skeleton-loader
+            animation="progress"
+            [theme]="{ 'border-radius': '4px', height: '20px', 'margin-top': '1rem' }"
+          ></ngx-skeleton-loader>
+
+          <div
+            class="flex flex-col items-start gap-2 lg:flex-row lg:items-center lg:justify-between mt-4"
+          >
+            <ngx-skeleton-loader
+              animation="progress"
+              [theme]="{ 'border-radius': '4px', height: '20px', margin: '0' }"
+            ></ngx-skeleton-loader>
+
+            <ngx-skeleton-loader
+              animation="progress"
+              [theme]="{ 'border-radius': '4px', height: '20px', margin: '0' }"
+            ></ngx-skeleton-loader>
+          </div>
+        </div>
+      }
+    } @else {
+      @for (charge of charges(); track $index) {
+        <div class="card bg-gray flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <p class="!text-white !font-medium">
+              {{ charge.feeCalculationType | removeUnderscore | titlecase }}
+            </p>
+            <div class="flex items-center gap-4">
+              <span
+                class="cursor-pointer"
+                (click)="viewDetails(charge)"
+                [matTooltip]="'View charge details'"
+              >
+                <mat-icon svgIcon="eye-white" style="width: 16px"></mat-icon>
+              </span>
+              <span
+                appFeatureDisplay
+                [featureDisplay]="[permissions.MANAGE_CHARGES]"
+                featureDisplayMode="ANY"
+                class="cursor-pointer"
+                [matMenuTriggerFor]="menu"
+              >
+                <mat-icon svgIcon="more-white" style="width: 16px"></mat-icon>
+              </span>
+            </div>
+          </div>
+          @if (charge.feeCalculationType === 'FIXED_AMOUNT') {
+            <p class="mt-4 !text-xs text-wrap !text-[#B5B2AE]">
+              Fixed fee of
+              <b class="!text-white">{{
+                charge.feeAmount | currency: charge.currency : 'symbol-narrow'
+              }}</b>
+              charged per transaction
+            </p>
+          } @else {
+            <p class="mt-4 !text-xs text-wrap !text-[#B5B2AE]">
+              Percentage fee of <b class="!text-white">{{ charge.feeRate }}%</b> charged per
+              transaction
+            </p>
+          }
+
+          <div
+            class="flex flex-col items-start gap-2 lg:flex-row lg:items-center lg:justify-between mt-4"
+          >
+            <p
+              class="!text-[#DCDAD6] !font-medium !rounded-[6px] !border border-[#8F8C89] !px-3 !py-1 !text-xs truncate"
+            >
+              {{ charge.transactionChannel | titlecase | removeUnderscore }}
+            </p>
+
+            <app-custom-button
+              appFeatureDisplay
+              [featureDisplay]="[permissions.MANAGE_CHARGES]"
+              featureDisplayMode="ANY"
+              (btnClicked)="editCharge(charge)"
+              [text]="'Edit Charge'"
+              extraStyles="!bg-primary/8 !text-primary !text-xs !h-[38px]"
+            ></app-custom-button>
+          </div>
+          <mat-menu #menu="matMenu" yPosition="below" xPosition="before">
+            <div class="flex flex-col">
+              <button
+                (click)="deleteCharge(charge)"
+                mat-menu-item
+                class="text-left !text-danger py-2 px-4"
+              >
+                <span class="font-primary text-sm">Delete</span>
+              </button>
+            </div>
+          </mat-menu>
+        </div>
+      }
+    }
+  </div>
+</div>

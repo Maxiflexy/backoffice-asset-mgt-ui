@@ -1,0 +1,305 @@
+<div class="flex items-center justify-between gap-4 flex-wrap" animate.enter="slide-in-left">
+  <app-custom-back-button [data]="breadcrumb()" (click)="goBack()"></app-custom-back-button>
+
+  <app-custom-button
+    [text]="isEdit() ? 'Update Banner' : 'Create Banner'"
+    width="auto"
+    [type]="'button'"
+    extraStyles="!h-[35px] !text-xs !px-5"
+    [loading]="store.saving()"
+    [disabled]="!canSubmit()"
+    (btnClicked)="submit()"
+  ></app-custom-button>
+</div>
+
+<form class="mt-8 max-w-[640px] flex flex-col gap-5" [formGroup]="form" animate.enter="fade-in">
+  <div>
+    <label>Banner Title</label>
+    <app-custom-input
+      placeholder="Enter banner title"
+      [maxLength]="60"
+      [control]="getControl('title')"
+    ></app-custom-input>
+  </div>
+
+  <div>
+    <label>Subtitle</label>
+    <app-custom-input
+      placeholder="Enter banner subtitle"
+      [maxLength]="120"
+      [control]="getControl('subtitle')"
+    ></app-custom-input>
+  </div>
+
+  <!-- Banner image -->
+  <div>
+    <label>Banner Image</label>
+    <input
+      #fileInput
+      type="file"
+      class="hidden"
+      accept="image/png,image/jpeg"
+      (change)="onFileSelected($event)"
+    />
+
+    @if (!fileName()) {
+      <button
+        type="button"
+        (click)="fileInput.click()"
+        class="mt-2 w-full rounded-[12px] border border-dashed border-input-border py-8 px-4 flex flex-col items-center gap-2 cursor-pointer transition duration-300 hover:border-primary"
+      >
+        <span class="h-10 w-10 rounded-[10px] bg-primary/10 grid place-content-center">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="text-primary"
+          >
+            <path d="M12 16V8" />
+            <path d="m8.5 11.5 3.5-3.5 3.5 3.5" />
+            <path d="M20 16.5A4.5 4.5 0 0 0 17.5 8h-1.1A7 7 0 1 0 4 14.5" />
+          </svg>
+        </span>
+        <span class="!text-sm text-primary">Click to upload a banner</span>
+        <span class="!text-[11px] text-label">PNG, JPG up to 5MB (ratio 3:1)</span>
+      </button>
+
+      @if (webRatioError()) {
+        <div class="mt-2 rounded-[12px] border border-danger/40 bg-primary/8 p-3">
+          <p class="!text-[12px] !font-semibold text-danger">Image not accepted</p>
+          <p class="!text-[11px] text-label">{{ webRatioError() }}</p>
+        </div>
+      }
+    } @else {
+      <div class="mt-2 bg-primary/8 rounded-[12px] p-3">
+        <div class="flex items-center gap-3">
+          <span class="h-9 w-9 rounded-[8px] bg-primary/10 grid place-content-center shrink-0">
+            <mat-icon
+              class="theme-fill"
+              svgIcon="jpeg"
+              style="width: 16px; height: 16px"
+            ></mat-icon>
+          </span>
+
+          <div class="min-w-0 flex-1">
+            <p class="!text-[13px] !text-heading truncate" [title]="fileName()">{{ fileName() }}</p>
+            <p class="!text-[11px] flex items-center gap-2">
+              <span>{{ fileSize() ? fileSize() + ' of 5 MB' : 'Saved image' }}</span>
+              <span class="text-[#1aa551] flex items-center gap-1">
+                <mat-icon style="width: 12px; height: 12px; font-size: 12px">check_circle</mat-icon>
+                Ready to upload
+              </span>
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="cursor-pointer grid place-content-center"
+            aria-label="Remove banner image"
+            (click)="removeImage()"
+          >
+            <mat-icon
+              class="theme-fill"
+              svgIcon="delete"
+              style="width: 16px; height: 16px"
+            ></mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 rounded-[12px] overflow-hidden border border-input-border max-w-[420px]">
+        <img [src]="imageUrl()" alt="Banner preview" class="w-full aspect-[3/1] object-cover" />
+      </div>
+    }
+  </div>
+
+  <!-- Mobile image -->
+  <div>
+    <label class="!flex items-center gap-2 cursor-pointer">
+      <input
+        type="checkbox"
+        class="h-4 w-4 accent-primary cursor-pointer flex-shrink-0"
+        [checked]="useWebImageForMobile()"
+        (change)="setUseWebImageForMobile($any($event.target).checked)"
+      />
+      <span class="!text-sm !text-color-text">Use web image for mobile</span>
+    </label>
+
+    @if (!useWebImageForMobile()) {
+      <div class="mt-4">
+        <label>Mobile Image</label>
+        <input
+          #mobileFileInput
+          type="file"
+          class="hidden"
+          accept="image/png,image/jpeg"
+          (change)="onMobileFileSelected($event)"
+        />
+
+        @if (!mobileFileName()) {
+          <button
+            type="button"
+            (click)="mobileFileInput.click()"
+            class="mt-2 w-full rounded-[12px] border border-dashed border-input-border py-8 px-4 flex flex-col items-center gap-2 cursor-pointer transition duration-300 hover:border-primary"
+          >
+            <span class="h-10 w-10 rounded-[10px] bg-primary/10 grid place-content-center">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="text-primary"
+              >
+                <path d="M12 16V8" />
+                <path d="m8.5 11.5 3.5-3.5 3.5 3.5" />
+                <path d="M20 16.5A4.5 4.5 0 0 0 17.5 8h-1.1A7 7 0 1 0 4 14.5" />
+              </svg>
+            </span>
+            <span class="!text-sm text-primary">Click to upload a mobile banner</span>
+            <span class="!text-[11px] text-label">PNG, JPG up to 5MB (ratio 3:1)</span>
+          </button>
+
+          @if (mobileRatioError()) {
+            <div class="mt-2 rounded-[12px] border border-danger/40 bg-primary/8 p-3">
+              <p class="!text-[12px] !font-semibold text-danger">Image not accepted</p>
+              <p class="!text-[11px] text-label">{{ mobileRatioError() }}</p>
+            </div>
+          }
+        } @else {
+          <div class="mt-2 bg-primary/8 rounded-[12px] p-3">
+            <div class="flex items-center gap-3">
+              <span class="h-9 w-9 rounded-[8px] bg-primary/10 grid place-content-center shrink-0">
+                <mat-icon
+                  class="theme-fill"
+                  svgIcon="jpeg"
+                  style="width: 16px; height: 16px"
+                ></mat-icon>
+              </span>
+
+              <div class="min-w-0 flex-1">
+                <p class="!text-[13px] !text-heading truncate" [title]="mobileFileName()">
+                  {{ mobileFileName() }}
+                </p>
+                <p class="!text-[11px] flex items-center gap-2">
+                  <span>{{
+                    mobileFileSize() ? mobileFileSize() + ' of 5 MB' : 'Saved image'
+                  }}</span>
+                  <span class="text-[#1aa551] flex items-center gap-1">
+                    <mat-icon style="width: 12px; height: 12px; font-size: 12px"
+                      >check_circle</mat-icon
+                    >
+                    Ready to upload
+                  </span>
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="cursor-pointer grid place-content-center"
+                aria-label="Remove mobile banner image"
+                (click)="removeMobileImage()"
+              >
+                <mat-icon
+                  class="theme-fill"
+                  svgIcon="delete"
+                  style="width: 16px; height: 16px"
+                ></mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-[12px] overflow-hidden border border-input-border max-w-[420px]">
+            <img
+              [src]="mobileImageUrl()"
+              alt="Mobile banner preview"
+              class="w-full aspect-[3/1] object-cover"
+            />
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div>
+    <label>Link</label>
+    <app-custom-input
+      placeholder="https://example.com"
+      [control]="getControl('linkUrl')"
+    ></app-custom-input>
+  </div>
+
+  <!-- Publish mode -->
+  <div class="flex items-center gap-6">
+    <label class="!flex items-center gap-2 cursor-pointer">
+      <input
+        type="radio"
+        name="publishMode"
+        [checked]="!isScheduled()"
+        (change)="setScheduled(false)"
+        class="accent-primary flex-shrink-0"
+      />
+      <span class="!text-sm !text-color-text">Instant</span>
+    </label>
+    <label class="!flex items-center gap-2 cursor-pointer">
+      <input
+        type="radio"
+        name="publishMode"
+        [checked]="isScheduled()"
+        (change)="setScheduled(true)"
+        class="accent-primary flex-shrink-0"
+      />
+      <span class="!text-sm !text-color-text">Schedule</span>
+    </label>
+  </div>
+
+  @if (isScheduled()) {
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label>Start Date</label>
+        <app-custom-input
+          type="date"
+          placeholder="dd/mm/yyyy"
+          [control]="getControl('startDate')"
+        ></app-custom-input>
+      </div>
+      <div>
+        <label>End Date</label>
+        <app-custom-input
+          type="date"
+          placeholder="dd/mm/yyyy"
+          [control]="getControl('endDate')"
+        ></app-custom-input>
+        @if (dateRangeInvalid()) {
+          <p class="mt-1 !text-[12px] text-danger">End date must be after the start date</p>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Targets -->
+  <div class="mt-2">
+    <div class="flex items-center gap-4 flex-wrap">
+      <span class="!text-sm !text-heading">Targets:</span>
+      <span class="rounded-full bg-primary/8 px-6 py-2 !text-sm !text-heading">User Groups</span>
+    </div>
+
+    <div class="mt-3 bg-table-bg card">
+      <app-banner-target-groups
+        class="mt-1 block"
+        [groups]="userGroups()"
+        [selectedIds]="selectedIds()"
+        [loading]="store.groupsLoading()"
+        (selectedIdsChange)="selectedIds.set($event)"
+      ></app-banner-target-groups>
+    </div>
+  </div>
+</form>

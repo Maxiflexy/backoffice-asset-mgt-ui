@@ -1,0 +1,111 @@
+<div class="h-screen flex items-center justify-center bg-background relative">
+  <img [src]="clientLogo" width="160" alt="Logo" class="absolute top-10 left-10" />
+
+  <div class="pt-16 md:pt-0 max-w-[350px] w-full">
+    @if (!authStore.twoFaRequired()) {
+      <h3>Login</h3>
+      <p class="subheading mt-6">Enter your account details below to log into your account.</p>
+
+      <form [formGroup]="form" class="mt-8">
+        <div>
+          <label>Email address</label>
+          <app-custom-input
+            [control]="getControl('email')"
+            type="text"
+            placeholder="Enter your email"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label>Enter password</label>
+          <app-custom-input
+            type="password"
+            placeholder="Enter your password"
+            [allowHints]="false"
+            [control]="getControl('password')"
+          ></app-custom-input>
+
+          <p
+            class="!text-xs text-label font-light mt-1 text-right leading-5 cursor-pointer hover:underline hover:underline-offset-4"
+          >
+            <a routerLink="/auth/forgot-password">Forgot your password?</a>
+          </p>
+        </div>
+
+        <app-custom-button
+          extraStyles="mt-8"
+          text="Proceed"
+          [loading]="authStore.loading()"
+          [disabled]="authStore.loading() || form.invalid"
+          (btnClicked)="proceed()"
+        ></app-custom-button>
+      </form>
+    } @else {
+      <h3>Two-factor authentication</h3>
+
+      @if (authStore.twoFaSetupRequired()) {
+        <p class="subheading mt-6">
+          Two-factor authentication is required for your account. Scan the QR code with your
+          authenticator app, or enter the setup key manually, then enter the 6-digit code it shows.
+        </p>
+
+        @if (authStore.twoFaSecret()?.qrDataUri) {
+          <div class="mt-6 bg-white rounded-xl p-3 w-[160px] h-[160px] flex items-center justify-center">
+            <img
+              [src]="authStore.twoFaSecret()!.qrDataUri"
+              alt="2FA QR Code"
+              class="w-full h-full object-contain"
+            />
+          </div>
+        }
+
+        @if (authStore.twoFaSecret()?.secret) {
+          <div class="mt-4">
+            <app-secret-code-field [value]="authStore.twoFaSecret()!.secret"></app-secret-code-field>
+          </div>
+        }
+      } @else {
+        <p class="subheading mt-6">Enter the 6-digit code from your authenticator app.</p>
+      }
+
+      <form [formGroup]="twoFaForm" class="mt-8">
+        <div>
+          <label>Verification code</label>
+          <app-custom-input
+            [control]="twoFaCode"
+            type="text"
+            placeholder="000000"
+          ></app-custom-input>
+        </div>
+
+        <app-custom-button
+          extraStyles="mt-8"
+          text="Verify"
+          [loading]="authStore.loading()"
+          [disabled]="authStore.loading() || twoFaForm.invalid"
+          (btnClicked)="proceedTwoFa()"
+        ></app-custom-button>
+
+        @if (!authStore.twoFaSetupRequired()) {
+          <p class="!text-xs text-label font-light mt-4 text-center">
+            Lost access to your authenticator app?
+            <a
+              routerLink="/auth/reset-2fa"
+              [queryParams]="{ email: form.value.email }"
+              class="!text-primary cursor-pointer hover:underline hover:underline-offset-4"
+              (click)="authStore.resetTwoFa()"
+              >Reset 2FA</a
+            >
+          </p>
+        }
+
+        <p
+          class="!text-xs text-label font-light mt-4 text-center cursor-pointer hover:underline hover:underline-offset-4"
+          (click)="authStore.resetTwoFa()"
+        >
+          ← Back to login
+        </p>
+      </form>
+    }
+  </div>
+</div>

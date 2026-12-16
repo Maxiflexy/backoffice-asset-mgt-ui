@@ -1,0 +1,74 @@
+<app-custom-modal heading="Invite new User">
+  <div body>
+    <div>
+      <form [formGroup]="form">
+
+         <div>
+          <label>First Name</label>
+          <app-custom-input
+            placeholder="Enter first name"
+            [control]="getControl('firstName')"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label>Last name</label>
+          <app-custom-input
+            placeholder="Enter last name"
+            [control]="getControl('lastName')"
+          ></app-custom-input>
+        </div>
+        
+        <div class="mt-4">
+          <label>Email Address</label>
+          <app-custom-input
+            placeholder="Enter email address"
+            [control]="getControl('email')"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label class="mb-2">Role</label>
+          <app-custom-input
+            type="select"
+            placeholder="Select Role"
+            [control]="getControl('role')"
+            [selectOptions]="roles()"
+            (onchanges)="getRolePermissions($event)"
+          ></app-custom-input>
+        </div>
+
+        @if (rolePermissions().length > 0) {
+        <div class="mt-4">
+          <app-permissions
+            [selectedPermissions]="rolePermissions()"
+            [permissionsData]="rolePermissions()"
+            [disabled]="true"
+          >
+          </app-permissions>
+        </div>
+        }
+      </form>
+    </div>
+  </div>
+
+  <div button class="flex gap-8 w-full justify-between">
+    <div class="flex-1">
+      <app-custom-button
+        text="Cancel"
+        extraStyles="outline"
+        (btnClicked)="close()"
+      ></app-custom-button>
+    </div>
+
+    <div class="flex-1">
+      <app-custom-button
+        extraStyles="w-full"
+        text="Send invitation"
+        [loading]="userStore.loading()"
+        [disabled]="form.invalid || userStore.loading()"
+        (btnClicked)="proceed()"
+      ></app-custom-button>
+    </div>
+  </div>
+</app-custom-modal>

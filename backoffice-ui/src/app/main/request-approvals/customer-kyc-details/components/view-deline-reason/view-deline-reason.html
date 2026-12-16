@@ -1,0 +1,19 @@
+<app-custom-modal heading="Declined KYC 1st lvl. Approval">
+  <div body>
+    <div class="!text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Reason for Decline</p>
+      <p class="!text-sm !text-sidebar-text mt-2">
+        {{
+          'The ID image uploaded is expired and does not match the ID information provided by customer.'
+        }}
+      </p>
+    </div>
+  </div>
+  <div button class="w-full">
+    <app-custom-button
+      text="Close"
+      extraStyles="outline w-full "
+      matDialogClose
+    ></app-custom-button>
+  </div>
+</app-custom-modal>

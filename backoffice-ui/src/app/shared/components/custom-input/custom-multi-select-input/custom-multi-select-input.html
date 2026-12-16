@@ -1,0 +1,36 @@
+
+<mat-form-field 
+    appearance="outline"
+    class="w-[100%] {{ extraStyles }}"
+    [floatLabel]="'auto'">
+    <input
+      type="text"
+      [placeholder]="placeholder"
+      matInput
+      [matAutocomplete]="auto"
+      [formControl]="search"
+    />
+    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn">
+      @for (option of filteredOptions | async; track $index) {
+        <mat-option
+          [value]="option[key] ? option[key] : option"
+          (click)="onSelect(option)"
+        >
+          {{ option[key] ? option[key] : option }}
+        </mat-option>
+      }
+    </mat-autocomplete>
+</mat-form-field>
+
+@if (selectedOptions && selectedOptions.length > 0) {
+  <div class="suggestion-lists">
+    @for (option of selectedOptions; track $index) {
+      <div class="suggestion">
+          <span>{{ option[key] ? option[key] : option }}</span>
+          <span class="cursor-pointer text-dark" (click)="removeFromSelection(option)">
+              <mat-icon class="!text-sm !h-[14px] !w-[14px] font-semibold">close</mat-icon>
+          </span>
+      </div>
+    }
+  </div>
+}

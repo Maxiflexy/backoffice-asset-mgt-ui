@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-background: var(--background);
+  --color-label: var(--label);
+  --color-value: var(--value);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-dark: var(--dark);
+  --color-accent: var(--accent);
+  --color-heading: var(--heading);
+  --color-subheading: var(--subheading);
+  --color-input-bg: var(--input-bg);
+  --color-input-border: var(--input-border);
+  --color-input-placeholder: var(--input-placeholder);
+  --color-input-text: var(--input-text);
+  --color-btn-disable: var(--btn-disable);
+  --color-btn-primary: var(--btn-primary);
+  --color-modal-bg: var(--modal-bg);
+  --color-modal-overlay: var(--modal-overlay);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-main-border: var(--main-border);
+  --color-gray: var(--gray);
+  --color-table-bg: var(--table-bg);
+  --color-table-text: var(--table-text);
+  --color-icon-color: var(--icon-color);
+  --color-color-text: var(--text-color);
+}

@@ -1,0 +1,561 @@
+<app-custom-back-button [data]="breadcrumb()"></app-custom-back-button>
+
+<p class="mt-4 text-sm text-label">Let’s create your new investment product.</p>
+
+@if (isTemplateMode()) {
+  <div class="mt-4 max-w-[560px] flex items-center gap-3 bg-primary/10 border border-primary/20 rounded-[10px] px-4 py-3">
+    <mat-icon class="theme-fill shrink-0" style="font-size: 18px; width: 18px; height: 18px">info</mat-icon>
+    <p class="!text-xs !text-color-text">
+      You are using a template. Ensure you make the required changes before you continue.
+    </p>
+  </div>
+}
+
+<form class="mt-8 max-w-[560px] flex flex-col gap-4">
+  <div>
+    <label>Product Name</label>
+    <app-custom-input
+      placeholder="eg. Treasury Bills IX"
+      [control]="getControl('name')"
+      [disable]="!!editingProductId"
+      [matTooltip]="editingProductId ?  'Product names can’t be changed after creation to ensure consistent identification':''"
+    ></app-custom-input>
+  </div>
+
+  <div>
+    <label>Category</label>
+    <app-custom-input
+      type="select"
+      placeholder="Select category"
+      [selectOptions]="categoryOptions()"
+      [key]="'id'"
+      [label]="'displayName'"
+      [control]="getControl('category')"
+      [disable]="!!editingProductId"
+      [locked]="!!editingProductId"
+    ></app-custom-input>
+    @if (!hasCategory()) {
+      <p class="!text-xs text-label mt-2">Select a category to unlock the rest of this form.</p>
+    }
+  </div>
+
+  <div>
+    <label>Investment Risk Level</label>
+    <app-custom-input
+      type="select"
+      [selectOptions]="RiskLevels"
+      placeholder="Select Risk Level"
+      [control]="getControl('investmentRiskLevel')"
+    ></app-custom-input>
+  </div>
+
+  <div>
+    <label>Description</label>
+    <app-custom-input
+      type="textarea"
+      placeholder="Enter description here..."
+      [control]="getControl('description')"
+    ></app-custom-input>
+  </div>
+
+  <!-- Holding & Redemption — not applicable to unit-based products -->
+  @if (!isUnitBased()) {
+  <div class="border border-input-border rounded-[10px] overflow-hidden">
+    <button type="button" class="w-full flex items-center justify-between bg-table-bg border-0 py-3.5 px-4 cursor-pointer font-medium text-heading disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!hasCategory()" (click)="toggleSection('holding')">
+      <span>Holding &amp; Redemption</span>
+      <span class="text-primary text-[13px] font-medium">{{ openSections().holding ? 'Collapse −' : 'Expand +' }}</span>
+    </button>
+
+    @if (openSections().holding) {
+      <div class="p-4 flex flex-col gap-4">
+        <div>
+          <label>Redemption Settlement Cycle</label>
+          <div class="flex items-center gap-2">
+            <span
+              class="inline-flex items-center justify-center h-[45px] px-3 rounded-[10px] border border-input-border bg-input-bg text-label text-sm shrink-0"
+              >T+</span
+            >
+            <app-custom-input
+              type="number"
+              placeholder="0"
+              [control]="getControl('redemptionSettlementCycle')"
+            ></app-custom-input>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label>Minimum Holding Period</label>
+            <app-custom-input
+              type="number"
+              placeholder="eg. 1"
+              [control]="getControl('minimumHoldingPeriod')"
+            ></app-custom-input>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <app-custom-input
+              type="select"
+              placeholder="Select option"
+              [selectOptions]="template()?.periodFrequencyOptions || []"
+              [key]="'cbaEnumId'"
+              [label]="'displayName'"
+              [control]="getControl('cbaMinimumHoldingPeriodId')"
+            ></app-custom-input>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+  }
+
+  <!-- Fees -->
+  <div class="border border-input-border rounded-[10px] overflow-hidden">
+    <button type="button" class="w-full flex items-center justify-between bg-table-bg border-0 py-3.5 px-4 cursor-pointer font-medium text-heading disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!hasCategory()" (click)="toggleSection('fees')">
+      <span>Fees settings</span>
+      <span class="text-primary text-[13px] font-medium">{{ openSections().fees ? 'Collapse −' : 'Expand +' }}</span>
+    </button>
+
+    @if (openSections().fees) {
+      <div class="p-4 flex flex-col gap-4">
+        <div>
+          <label>Fee Calculation Type</label>
+          <app-custom-input
+            type="select"
+            placeholder="Select option"
+            [selectOptions]="feeCalculationTypeOptions"
+            [key]="'value'"
+            [label]="'label'"
+            [control]="getControl('feeCalculationType')"
+          ></app-custom-input>
+        </div>
+        <div>
+          <label>Fee Bill Frequency</label>
+          <app-custom-input
+            type="select"
+            placeholder="Select option"
+            [selectOptions]="feeBillFrequencyOptions"
+            [key]="'value'"
+            [label]="'label'"
+            [control]="getControl('feeBillingFrequency')"
+          ></app-custom-input>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label>Management Fee Amount</label>
+            <app-custom-input
+              type="number"
+              placeholder="eg. 3.5"
+              [control]="getControl('managementFeeAmount')"
+            ></app-custom-input>
+          </div>
+          <div>
+            <label>Performance Fee Amount</label>
+            <app-custom-input
+              type="number"
+              placeholder="eg. 10"
+              [control]="getControl('performanceFeeAmount')"
+            ></app-custom-input>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (isFixedTenor()) {
+    <!-- Investment Terms -->
+    <div class="border border-input-border rounded-[10px] overflow-hidden">
+      <button type="button" class="w-full flex items-center justify-between bg-table-bg border-0 py-3.5 px-4 cursor-pointer font-medium text-heading disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!hasCategory()" (click)="toggleSection('deposit')">
+        <span>Investment Terms</span>
+        <span class="text-primary text-[13px] font-medium">{{ openSections().deposit ? 'Collapse −' : 'Expand +' }}</span>
+      </button>
+
+      @if (openSections().deposit) {
+        <div class="p-4 flex flex-col gap-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label>Minimum Deposit Amount</label>
+              <app-custom-input
+                type="money"
+                [currencyCode]="currencySymbol()"
+                placeholder="0.00"
+                [control]="getControl('minimumDepositAmount')"
+              ></app-custom-input>
+            </div>
+            <div>
+              <label>Maximum Deposit Amount</label>
+              <app-custom-input
+                type="money"
+                [currencyCode]="currencySymbol()"
+                placeholder="0.00"
+                [control]="getControl('maximumDepositAmount')"
+              ></app-custom-input>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label>Minimum Deposit Term</label>
+              <app-custom-input
+                placeholder="eg. 1"
+                [control]="getControl('minimumDepositTerm')"
+              ></app-custom-input>
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <app-custom-input
+                type="select"
+                placeholder="Select option"
+                [selectOptions]="template()?.periodFrequencyOptions || []"
+                [key]="'cbaEnumId'"
+                [label]="'displayName'"
+                [control]="getControl('cbaMinimumDepositTermFrequencyId')"
+              ></app-custom-input>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label>Maximum Deposit Term</label>
+              <app-custom-input
+                placeholder="eg. 1"
+                [control]="getControl('maximumDepositTerm')"
+              ></app-custom-input>
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <app-custom-input
+                type="select"
+                placeholder="Select option"
+                [selectOptions]="template()?.periodFrequencyOptions || []"
+                [key]="'cbaEnumId'"
+                [label]="'displayName'"
+                [control]="getControl('cbaMaximumDepositTermFrequencyId')"
+              ></app-custom-input>
+            </div>
+          </div>
+
+          <div>
+            <label>Annual Interest Rate</label>
+            <app-custom-input
+              type="number"
+              unit="%"
+              placeholder="eg. 5"
+              [control]="getControl('annualInterestRate')"
+            ></app-custom-input>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Interest Rate Chart -->
+    <div class="border border-input-border rounded-[10px] overflow-hidden">
+      <button type="button" class="w-full flex items-center justify-between bg-table-bg border-0 py-3.5 px-4 cursor-pointer font-medium text-heading disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!hasCategory()" (click)="toggleSection('chart')">
+        <span>Interest Rate Chart</span>
+        <span class="text-primary text-[13px] font-medium">{{ openSections().chart ? 'Collapse −' : 'Expand +' }}</span>
+      </button>
+
+      @if (openSections().chart) {
+        <div class="p-4 flex flex-col gap-4">
+          <p class="!text-xs text-label">
+            Optional tiered interest rates - grouped by either a period range or an amount range
+            (e.g. NGN80,000–100,000 gets 18%, over that gets more).
+          </p>
+
+          <div>
+            <label>Chart Name</label>
+            <app-custom-input
+              placeholder="eg. Standard Rate Chart"
+              [control]="chartControl('chartName')"
+            ></app-custom-input>
+          </div>
+
+          <div>
+            <label>Chart Description</label>
+            <app-custom-input
+              type="textarea"
+              placeholder="Describe this rate chart"
+              [control]="chartControl('description')"
+            ></app-custom-input>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label>Start Date</label>
+              <app-custom-input
+                type="date"
+                placeholder="Select a date"
+                [control]="chartControl('startDate')"
+              ></app-custom-input>
+            </div>
+            <div>
+              <label>Grouping</label>
+              <app-custom-input
+                type="select"
+                [selectOptions]="groupingModeOptions"
+                [key]="'value'"
+                [label]="'label'"
+                [control]="chartControl('groupingMode')"
+              ></app-custom-input>
+            </div>
+          </div>
+
+          @for (slab of slabsArray.controls; track $index) {
+            <div class="border border-input-border rounded-[10px] p-3 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="!text-xs text-label">Slab {{ $index + 1 }}</span>
+                <button
+                  type="button"
+                  class="!text-danger !text-xs bg-transparent border-0 cursor-pointer"
+                  (click)="removeSlab($index)"
+                >
+                  Remove
+                </button>
+              </div>
+
+              <div>
+                <label>Description</label>
+                <app-custom-input
+                  placeholder="Description"
+                  [control]="slabControl($index, 'description')"
+                ></app-custom-input>
+              </div>
+
+              @if (isAmountGrouped()) {
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label>Amount From</label>
+                    <app-custom-input
+                      type="money"
+                      [currencyCode]="currencySymbol()"
+                      placeholder="0.00"
+                      [control]="slabControl($index, 'amountRangeFrom')"
+                    ></app-custom-input>
+                  </div>
+                  <div>
+                    <label>Amount To</label>
+                    <app-custom-input
+                      type="money"
+                      [currencyCode]="currencySymbol()"
+                      placeholder="0.00"
+                      [control]="slabControl($index, 'amountRangeTo')"
+                    ></app-custom-input>
+                  </div>
+                </div>
+              } @else {
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label>From Period</label>
+                    <app-custom-input
+                      type="date"
+                      placeholder="From period"
+                      [control]="slabControl($index, 'fromPeriod')"
+                      [minDate]="getSlabFromMinDate($index)"
+                    ></app-custom-input>
+                  </div>
+                  <div>
+                    <label>To Period</label>
+                    <app-custom-input
+                      type="date"
+                      placeholder="To period"
+                      [control]="slabControl($index, 'toPeriod')"
+                      [minDate]="getSlabToMinDate($index)"
+                    ></app-custom-input>
+                  </div>
+                </div>
+              }
+
+              <div>
+                <label>Annual Interest Rate</label>
+                <app-custom-input
+                  type="number"
+                  unit="%"
+                  placeholder="eg. 5"
+                  [control]="slabControl($index, 'annualInterestRate')"
+                ></app-custom-input>
+              </div>
+            </div>
+          }
+
+          <app-custom-button
+            type="button"
+            text="Add slab"
+            extraStyles="!bg-primary/8 !text-primary !h-[38px]"
+            (btnClicked)="addSlab()"
+          ></app-custom-button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (isUnitBased()) {
+    <!-- Unit & Pricing -->
+    <div class="border border-input-border rounded-[10px] overflow-hidden">
+      <button type="button" class="w-full flex items-center justify-between bg-table-bg border-0 py-3.5 px-4 cursor-pointer font-medium text-heading disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!hasCategory()" (click)="toggleSection('unit')">
+        <span>Unit &amp; Pricing</span>
+        <span class="text-primary text-[13px] font-medium">{{ openSections().unit ? 'Collapse −' : 'Expand +' }}</span>
+      </button>
+
+      @if (openSections().unit) {
+        <div class="p-4 flex flex-col gap-4">
+          <div>
+            <label>Unit Price</label>
+            <app-custom-input
+              type="money"
+              [currencyCode]="currencySymbol()"
+              placeholder="0.00"
+              [control]="getControl('unitPrice')"
+            ></app-custom-input>
+          </div>
+
+          <div>
+            <label>Total Issuable Units</label>
+            <app-custom-input
+              type="number"
+              placeholder="eg. 5000000"
+              [control]="getControl('totalIssuableUnits')"
+            ></app-custom-input>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label>Minimum Purchase Unit</label>
+              <app-custom-input
+                type="number"
+                placeholder="eg. 1"
+                [control]="getControl('minimumPurchaseUnit')"
+              ></app-custom-input>
+            </div>
+            <div>
+              <label>Maximum Purchase Unit</label>
+              <app-custom-input
+                type="number"
+                placeholder="eg. 100"
+                [control]="getControl('maximumPurchaseUnit')"
+              ></app-custom-input>
+            </div>
+            <div>
+              <label>NAV Pricing Schedule</label>
+              <app-custom-input
+                type="select"
+                placeholder="Select option"
+                [selectOptions]="navPricingSchedule"
+                [key]="'value'"
+                [label]="'label'"
+                [control]="getControl('navPricingSchedule')"
+              ></app-custom-input>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Interest Settings -->
+  <div class="border border-input-border rounded-[10px] overflow-hidden">
+    <button type="button" class="w-full flex items-center justify-between bg-table-bg border-0 py-3.5 px-4 cursor-pointer font-medium text-heading disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!hasCategory()" (click)="toggleSection('interest')">
+      <span>Interest Settings</span>
+      <span class="text-primary text-[13px] font-medium">{{ openSections().interest ? 'Collapse −' : 'Expand +' }}</span>
+    </button>
+
+    @if (openSections().interest) {
+      <div class="p-4 flex flex-col gap-4">
+        <div>
+          <label>Interest Compounding Period</label>
+          <app-custom-input
+            type="select"
+            placeholder="Select option"
+            [selectOptions]="template()?.interestCompoundingPeriodOptions || []"
+            [key]="'cbaEnumId'"
+            [label]="'displayName'"
+            [control]="getControl('cbaInterestCompoundingPeriodId')"
+          ></app-custom-input>
+        </div>
+
+        <div>
+          <label>Interest Posting Period</label>
+          <app-custom-input
+            type="select"
+            placeholder="Select option"
+            [selectOptions]="template()?.interestPostingPeriodOptions || []"
+            [key]="'cbaEnumId'"
+            [label]="'displayName'"
+            [control]="getControl('cbaInterestPostingPeriodId')"
+          ></app-custom-input>
+        </div>
+
+        <div>
+          <label>Interest Calculation Type</label>
+          <app-custom-input
+            type="select"
+            placeholder="Select option"
+            [selectOptions]="template()?.interestCalculationTypeOptions || []"
+            [key]="'cbaEnumId'"
+            [label]="'displayName'"
+            [control]="getControl('cbaInterestCalculationTypeId')"
+            [disable]="!!editingProductId"
+            [locked]="!!editingProductId"
+          ></app-custom-input>
+        </div>
+
+        <div>
+          <label>Days in Year</label>
+          <app-custom-input
+            type="select"
+            placeholder="Select option"
+            [selectOptions]="template()?.interestCalculationDaysInYearOptions || []"
+            [key]="'cbaEnumId'"
+            [label]="'displayName'"
+            [control]="getControl('cbaInterestCalculationDaysInYearId')"
+            [disable]="!!editingProductId"
+            [locked]="!!editingProductId"
+          ></app-custom-input>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Accounting -->
+  <div class="border border-input-border rounded-[10px] overflow-hidden">
+    <button type="button" class="w-full flex items-center justify-between bg-table-bg border-0 py-3.5 px-4 cursor-pointer font-medium text-heading disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!hasCategory()" (click)="toggleSection('accounting')">
+      <span>Accounting</span>
+      <span class="text-primary text-[13px] font-medium">{{ openSections().accounting ? 'Collapse −' : 'Expand +' }}</span>
+    </button>
+
+    @if (openSections().accounting) {
+      <div class="p-4 flex flex-col gap-6">
+        @for (groupName of accountingGroupNames(); track groupName) {
+          <div>
+            <p class="!text-xs !font-semibold uppercase tracking-wide text-label mb-3">{{ groupName }}</p>
+            <div class="grid grid-cols-2 gap-4">
+              @for (field of accountingFieldGroups(); track field.key) {
+                @if (field.group === groupName) {
+                  <div>
+                    <label>{{ field.label }}</label>
+                    <app-custom-input
+                      type="select"
+                      placeholder="Select option"
+                      [selectOptions]="accountsForGroup(field.group)"
+                      [key]="'cbaLedgerAccountId'"
+                      [label]="'cbaLedgerAccountName'"
+                      [control]="getControl(field.key)"
+                    ></app-custom-input>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <app-custom-button
+    type="button"
+    [text]="editingProductId ? 'Save update' : 'Continue'"
+    extraStyles="mt-4"
+    [disabled]="form.invalid"
+    [loading]="productStore.creating() || productStore.updating()"
+    (btnClicked)="proceed()"
+  ></app-custom-button>
+</form>

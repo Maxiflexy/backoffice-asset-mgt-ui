@@ -1,0 +1,22 @@
+<button class="cursor-pointer flex items-center gap-2"
+ (click)="goBack()">
+ <span [ngClass]="{'border border-sidebar-text pt-1 px-1 rounded-[8px]': data.length}">
+  <mat-icon class="theme-fill" svgIcon="back-arrow"
+  ></mat-icon>
+</span>
+
+  @for (item of data; track $index) {
+    <span class="!text-[16px] font-semibold text-sidebar-text"
+    [ngClass]="{'!text-[#8F8C89]': data.length > 1 && $last, 'underline': !$last}"
+    >
+      {{ item }}
+      @if ($index < data.length - 1) {
+        <mat-icon
+          class="theme-stroke rotate-[270deg]"
+          style="width: 12px; height: 12px; vertical-align: middle; margin-left: 8px"
+          svgIcon="arrow-down"
+        ></mat-icon>
+      }
+    </span>
+  }
+</button>

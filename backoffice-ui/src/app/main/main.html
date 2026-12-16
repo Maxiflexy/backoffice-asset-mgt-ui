@@ -1,0 +1,25 @@
+<div class="w-screen" animate.enter="slide-in-left">
+  <mat-sidenav-container class="!bg-background">
+    <mat-sidenav #sidenav="matSidenav" [class.collapsed]="isCollapsed" [style.width.px]="currentSidenavWidth"
+      class="!fixed !border-r-1 !border-main-border !bg-background text-dark py-0 px-2 text-center">
+      <button type="button" (click)="toggleCollapse()"
+        [attr.aria-label]="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" [class.collapsed]="isCollapsed"
+        class="absolute top-5 right-[-16px] bg-background p-1 rounded-full cursor-pointer minimizer-btn border border-main-border z-50 flex items-center justify-center">
+        <mat-icon svgIcon="minimizer" class="minimizer-icon transition-transform duration-300 theme-fill"
+          [style.transform]="isCollapsed ? 'rotate(180deg)' : 'rotate(0deg)'"></mat-icon>
+      </button>
+
+      <app-sidebar [isCollapsed]="isCollapsed"></app-sidebar>
+    </mat-sidenav>
+
+    <mat-sidenav-content [class.collapsed-content]="isCollapsed"
+      [style.margin-left.px]="sidenav.mode === 'side' && sidenav.opened ? currentSidenavWidth : null">
+      <div class="header-wrapper">
+        <app-header [opened]="sidenav.opened" [mode]="sidenav.mode" (toggleSideNav)="toggleSideNav()"></app-header>
+      </div>
+      <div class="content p-8">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

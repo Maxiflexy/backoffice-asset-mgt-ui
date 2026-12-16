@@ -1,0 +1,24 @@
+<app-custom-back-button [data]="['Verify email address']"></app-custom-back-button>
+
+<div class="grid md:grid-cols-2">
+  <div class="mt-5">
+    <h3></h3>
+    <p class="subheading mt-6">
+      We’ve sent a code to the first email address you provided man*****@email.com.
+    </p>
+
+    <div class="mt-8">
+      <app-custom-otp-input
+        [otpLength]="otpLength"
+        (onOtpComplete)="otpValue($event)"
+      ></app-custom-otp-input>
+    </div>
+
+    <app-custom-button
+      extraStyles="mt-8"
+      text="Proceed"
+      [disabled]="!isOtpComplete"
+      (btnClicked)="openSuccessDialog()"
+    ></app-custom-button>
+  </div>
+</div>

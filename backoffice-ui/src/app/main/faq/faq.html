@@ -1,0 +1,94 @@
+<div class="flex items-center justify-between gap-4 flex-wrap">
+  <app-filter-header
+    searchPlaceholder="Search FAQs"
+    [isFilterable]="false"
+    [isExportable]="false"
+    (newItemEvent)="handleSearch($event)"
+  ></app-filter-header>
+  <app-custom-button
+    appFeatureDisplay [featureDisplay]="[permissions.CREATE_FAQ]" featureDisplayMode="ANY"
+    icon="add"
+    text="Create an FAQ"
+    extraStyles="!h-[35px]"
+    (btnClicked)="createFaq()"
+  ></app-custom-button>
+</div>
+<div class="mt-8" animate.enter="slide-in-left">
+  <div class="grid md:grid-cols-3 gap-4">
+      @if (faqStore.loading()) {
+    @for (item of [1,2,3]; track $index) {
+    <div class="card bg-gray flex flex-col justify-between">
+      <ngx-skeleton-loader animation="progress"
+        [theme]="{ 'border-radius': '4px', height: '20px', 'margin': '0'}"></ngx-skeleton-loader>
+
+      <ngx-skeleton-loader animation="progress"
+        [theme]="{ 'border-radius': '4px', height: '50px', 'margin-top': '1rem' }"></ngx-skeleton-loader>
+    </div>
+    }
+   } @else {
+    @for (faq of pagedFaqs(); track faq.id) {
+      <div class="card bg-gray">
+        <div class="flex items-start justify-between">
+          <p class="!text-white !font-medium">{{faq.question}}</p>
+          <div class="flex items-center gap-4">
+            <span class="cursor-pointer" (click)="viewFaqDetails(faq)">
+              <mat-icon svgIcon="eye-white" style="width: 16px"></mat-icon>
+            </span>
+          <span appFeatureDisplay [featureDisplay]="[permissions.MANAGE_FAQ, permissions.DELETE_FAQ]" featureDisplayMode="ANY"
+ class="cursor-pointer" [matMenuTriggerFor]="menu">
+              <mat-icon svgIcon="more-white" style="width: 16px"></mat-icon>
+            </span>
+          </div>
+        </div>
+
+        <p class="mt-4 !text-xs text-wrap !text-[#B5B2AE]">
+          {{faq.answer}}
+        </p>
+
+           <p class=" mt-4 !text-[#DCDAD6] !font-medium !rounded-[6px] !border border-[#8F8C89] !px-3 !py-1 !text-sm truncate max-w-[100px]">
+          {{faq.productIds.length + ' ' + (faq.productIds.length === 1 ? 'Product' : 'Products')}}
+        </p>
+      </div>
+
+         <mat-menu #menu="matMenu" yPosition="below" xPosition="before">
+            <div class="flex flex-col">
+                <button
+                (click)="editFaq(faq)"
+                mat-menu-item
+                class="text-left text-color-text !border-b !border-input-border py-2 px-4"
+              >
+                <span class="font-primary text-sm">Edit</span>
+              </button>
+              <button (click)="deleteFAQ(faq)" mat-menu-item class="text-left !text-danger py-2 px-4">
+                <span class="font-primary text-sm">Delete</span>
+              </button>
+            </div>
+          </mat-menu>
+    } @empty {
+      <div class="md:col-span-3">
+        <app-custom-empty-state
+          [obj]="
+            searchTerm()
+              ? { title: 'No matching FAQs', subtitle: 'No FAQs match your search. Try different keywords.' }
+              : emptyState
+          "
+        ></app-custom-empty-state>
+      </div>
+    }
+  }
+  </div>
+
+  @if (!faqStore.loading() && filteredFaqs().length > pageSize) {
+    <div class="mt-6">
+      <app-pagination
+        [element]="totalPages()"
+        [start]="rangeStart()"
+        [end]="rangeEnd()"
+        [total]="filteredFaqs().length"
+        [pageSize]="pageSize"
+        [currentPage]="page() + 1"
+        (changePage)="pageChanged($event)"
+      ></app-pagination>
+    </div>
+  }
+</div>

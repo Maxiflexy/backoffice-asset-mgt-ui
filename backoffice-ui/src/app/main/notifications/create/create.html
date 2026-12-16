@@ -1,0 +1,120 @@
+<div class="flex items-center justify-between">
+  <app-custom-back-button [data]="breadcrumb"></app-custom-back-button>
+  <app-custom-button
+    text="Create Push Notification"
+    extraStyles="!h-[35px]"
+    [disabled]="!isFormValid() || store.creating()"
+    [loading]="store.creating()"
+    (btnClicked)="submit()"
+  ></app-custom-button>
+</div>
+
+<form class="mt-8 max-w-[640px] flex flex-col gap-5" [formGroup]="form">
+  <div>
+    <label>Notification Title</label>
+    <app-custom-input
+      placeholder="Enter notification title"
+      [control]="getControl('title')"
+    ></app-custom-input>
+  </div>
+
+  <div>
+    <label>Notification Body</label>
+    <app-custom-input
+      type="textarea"
+      placeholder="Type message here"
+      [control]="getControl('body')"
+    ></app-custom-input>
+  </div>
+
+  <div>
+    <label>Image Link <span class="text-xs text-color-text-secondary">(optional)</span></label>
+    <app-custom-input
+      placeholder="Enter image URL"
+      [control]="getControl('imageLink')"
+    ></app-custom-input>
+  </div>
+
+  <div>
+    <label>Device Types <span class="text-xs text-color-text-secondary">(optional)</span></label>
+    <app-custom-input
+      type="select"
+      placeholder="Select device types"
+      [selectOptions]="deviceTypeOptions"
+      [multiSelect]="true"
+      [control]="getControl('deviceTypes')"
+    ></app-custom-input>
+  </div>
+
+  <div>
+    <div class="flex items-center justify-between mb-2">
+      <label class="mb-0">Target Customers <span class="text-xs text-color-text-secondary">(optional)</span></label>
+      <app-custom-button
+        [text]="selectedCustomers().length ? 'Change Selection' : 'Select Customers'"
+        extraStyles="!h-[32px] !text-xs"
+        (btnClicked)="openCustomerPicker()"
+      ></app-custom-button>
+    </div>
+    @if (selectedCustomers().length > 0) {
+      <div class="flex flex-wrap gap-2 mt-2">
+        @for (customer of selectedCustomers(); track customer.id) {
+          <span class="flex items-center gap-1 bg-primary/10 text-primary text-sm px-3 py-1 rounded-full">
+            {{ customer.name }}
+            <button
+              type="button"
+              class="ml-1 leading-none hover:text-red-500"
+              (click)="removeCustomer(customer.id)"
+            >&times;</button>
+          </span>
+        }
+      </div>
+    } @else {
+      <p class="text-sm text-color-text-secondary">No customers selected — notification will target all customers.</p>
+    }
+  </div>
+
+  <div class="flex items-center gap-6 mt-1">
+    <label class="flex items-center gap-2 cursor-pointer">
+      <input
+        type="radio"
+        name="pushTime"
+        [checked]="!isScheduled()"
+        (change)="setScheduled(false)"
+        class="accent-primary w-auto flex-shrink-0"
+      />
+      <span class="text-sm text-color-text">Instant</span>
+    </label>
+    <label class="flex items-center gap-2 cursor-pointer">
+      <input
+        type="radio"
+        name="pushTime"
+        [checked]="isScheduled()"
+        (change)="setScheduled(true)"
+        class="accent-primary w-auto flex-shrink-0"
+      />
+      <span class="text-sm text-color-text">Schedule</span>
+    </label>
+  </div>
+
+  @if (isScheduled()) {
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label>Push Date</label>
+        <app-custom-input
+          type="date"
+          placeholder="dd/mm/yyyy"
+          [control]="getControl('pushDate')"
+        ></app-custom-input>
+      </div>
+      <div>
+        <label>Push Time</label>
+        <app-custom-input
+          type="select"
+          placeholder="Select time"
+          [selectOptions]="timeOptions"
+          [control]="getControl('pushTime')"
+        ></app-custom-input>
+      </div>
+    </div>
+  }
+</form>

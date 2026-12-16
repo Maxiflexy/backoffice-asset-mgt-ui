@@ -1,0 +1,18 @@
+<div class="min-h-[240px] h-full flex flex-col justify-center items-center w-full">
+  <h6 class="mb-2 !text-base font-medium text-dark">
+    {{ obj.title | titlecase }}
+  </h6>
+
+  <p class="font-primary max-w-[300px] text-center text-grey !text-[10px]">
+    {{ obj.subtitle | titlecase }}
+  </p>
+
+  @if (obj && obj.callback) {
+    <button
+      (click)="onButtonClicked()"
+      class="grid h-10 mt-6 font-medium text-white outline-none rounded-3xl w-auto px-8 py-6 place-content-center bg-primary"
+    >
+      <span>{{ obj.linkText | titlecase }}</span>
+    </button>
+  }
+</div>

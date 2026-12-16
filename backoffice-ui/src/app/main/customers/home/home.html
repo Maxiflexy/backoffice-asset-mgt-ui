@@ -1,0 +1,13 @@
+<app-tab-wizard [items]="tabs">
+  <div button>
+    <app-custom-button
+    appFeatureDisplay [featureDisplay]="[permissions.CREATE_USER_GROUP, permissions.MANAGE_USER_GROUP]" featureDisplayMode="ANY"
+      animate.enter="fade-in"
+      icon="people"
+      text="Create User Group"
+      extraStyles="text-sm font-medium !h-[38px]"
+      (btnClicked)="createUserGroup()"
+    ></app-custom-button>
+  </div>
+</app-tab-wizard>
+<router-outlet></router-outlet>

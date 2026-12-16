@@ -1,0 +1,66 @@
+<div class="bg-primary/8 card">
+  <div>
+    <div class="flex items-center gap-4">
+      <ngx-avatars
+        [name]="(currentUser()?.firstName || '') + ' ' + (currentUser()?.lastName || '')"
+        [round]="false"
+        bgColor="#f6f8fa"
+        [cornerRadius]="8"
+        [style]="{ fontSize: '16px' }"
+        fgColor="#000000"
+      >
+      </ngx-avatars>
+
+      <div>
+        <h5 class="!mb-1">{{ currentUser()?.firstName }} {{ currentUser()?.lastName }}</h5>
+        <p class="!text-sm">{{ currentUser()?.email }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-8">
+  <h5 class="opacity-80 !text-base">Security</h5>
+
+  <div class="grid md:grid-cols-3 gap-4 mt-4">
+    <button
+      (click)="handlePasswordReset()"
+      class="flex items-center justify-between cursor-pointer border border-transparent hover:border-input-border p-2 rounded-lg transition-all duration-150"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="inline-flex items-center justify-center h-[40px] w-[40px] rounded-full bg-primary/8"
+        >
+          <mat-icon class="theme-fill" style="height: 20px" svgIcon="password"></mat-icon>
+        </span>
+        <h5 class="!font-normal !text-base">Reset Password</h5>
+      </div>
+
+      <mat-icon class="theme-stroke" style="height: 10px" svgIcon="arrow-right"></mat-icon>
+    </button>
+
+    <div
+      class="flex items-center justify-between border border-transparent p-2 rounded-lg"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="inline-flex items-center justify-center h-[40px] w-[40px] rounded-full bg-primary/8"
+        >
+          <mat-icon class="theme-fill" style="height: 20px; font-size: 20px" svgIcon="key"></mat-icon>
+        </span>
+        <h5 class="!font-normal !text-base">Enable 2FA</h5>
+      </div>
+
+      @if (twoFaToggleLoading()) {
+        <div class="w-10 h-5 rounded-full bg-input animate-pulse"></div>
+      } @else {
+        <mat-slide-toggle
+          [checked]="twoFaEnabled"
+          [disabled]="twoFaToggleLoading()"
+          (change)="handleTwoFaToggle($event.checked)"
+          color="primary"
+        ></mat-slide-toggle>
+      }
+    </div>
+  </div>
+</div>

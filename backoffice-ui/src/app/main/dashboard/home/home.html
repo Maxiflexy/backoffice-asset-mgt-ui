@@ -1,0 +1,200 @@
+<div class="dashboard-page">
+
+  <!-- Header: period selector + date range display -->
+  <div class="dashboard-header">
+    <div class="period-dropdown-wrap">
+      <button class="period-dropdown-btn" type="button" (click)="togglePeriodDropdown()">
+        <span>{{ activePeriodLabel }}</span>
+        <mat-icon class="chevron-icon" [class.open]="periodDropdownOpen()">expand_more</mat-icon>
+      </button>
+      @if (periodDropdownOpen()) {
+        <div class="period-dropdown-menu">
+          @for (p of periods; track p.value) {
+            <button
+              class="period-menu-item"
+              [class.active]="activePeriod() === p.value"
+              type="button"
+              (click)="selectPeriod(p.value)"
+            >{{ p.label }}</button>
+          }
+          <button class="period-menu-item" type="button" (click)="selectPeriod('CUSTOM')">Custom range</button>
+        </div>
+      }
+    </div>
+
+    <div class="date-range-display" (click)="openDatePicker()">
+      <span>{{ dateRangeDisplay }}</span>
+      <mat-icon class="cal-icon">calendar_today</mat-icon>
+    </div>
+  </div>
+
+  <!-- KPI tiles -->
+  <div class="kpi-grid">
+    @if (dashboardStore.summaryLoading()) {
+      @for (i of [1,2,3,4,5]; track $index) {
+        <div class="kpi-tile">
+          <ngx-skeleton-loader [theme]="{ height: '18px', 'border-radius': '4px', 'margin-bottom': '8px', background: 'var(--skeleton-bg)' }"></ngx-skeleton-loader>
+          <ngx-skeleton-loader [theme]="{ height: '28px', 'border-radius': '4px', background: 'var(--skeleton-bg)' }"></ngx-skeleton-loader>
+        </div>
+      }
+    } @else {
+      <div class="kpi-tile">
+        <div class="kpi-label">
+          <mat-icon svgIcon="people" class="kpi-svg-icon"></mat-icon>
+          <span>Number of customers</span>
+        </div>
+        <div class="kpi-value">{{ formatNumber(summary()?.numberOfCustomers) }}</div>
+      </div>
+
+      <div class="kpi-tile">
+        <div class="kpi-label">
+          <mat-icon svgIcon="user-tag" class="kpi-svg-icon"></mat-icon>
+          <span>Pending onboarding requests</span>
+        </div>
+        <div class="kpi-value">{{ formatNumber(summary()?.pendingOnboardingRequests) }}</div>
+      </div>
+
+      <div class="kpi-tile">
+        <div class="kpi-label">
+          <mat-icon svgIcon="briefcase-timer" class="kpi-svg-icon"></mat-icon>
+          <span>Assets Under Management</span>
+        </div>
+        <div class="kpi-value">{{ formatCurrency(summary()?.assetsUnderManagement) }}</div>
+      </div>
+
+      <div class="kpi-tile">
+        <div class="kpi-label">
+          <mat-icon svgIcon="moneys" class="kpi-svg-icon"></mat-icon>
+          <span>Total Transaction Value</span>
+        </div>
+        <div class="kpi-value">{{ formatCurrency(summary()?.totalTransactionValue) }}</div>
+      </div>
+
+      <div class="kpi-tile">
+        <div class="kpi-label">
+          <mat-icon svgIcon="trend-up" class="kpi-svg-icon"></mat-icon>
+          <span>Net Flow</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-value">{{ formatCurrency(summary()?.netFlow) }}</span>
+          <span class="kpi-change"
+            [class.up]="netFlowDirection === 'UP'"
+            [class.down]="netFlowDirection === 'DOWN'">
+            @if (netFlowDirection === 'UP') { ↑ }
+            @else if (netFlowDirection === 'DOWN') { ↓ }
+            @else { — }
+          </span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Charts row -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">Assets Under Management</span>
+      </div>
+      @if (dashboardStore.summaryLoading() || dashboardStore.trendLoading()) {
+        <ngx-skeleton-loader [theme]="{ height: '200px', 'border-radius': '8px', background: 'var(--skeleton-bg)' }"></ngx-skeleton-loader>
+      } @else {
+        <div class="chart-container">
+          <canvas id="aumBarChart" #chartCanvas></canvas>
+        </div>
+      }
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">Customer Count</span>
+      </div>
+      @if (dashboardStore.trendLoading()) {
+        <ngx-skeleton-loader [theme]="{ height: '200px', 'border-radius': '8px', background: 'var(--skeleton-bg)' }"></ngx-skeleton-loader>
+      } @else {
+        <div class="chart-container">
+          <canvas id="customerCountChart" #chartCanvas></canvas>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Recent Transactions -->
+  <div class="transactions-section mt-8 bg-table-bg card">
+    <div class="transactions-header">
+      <span class="section-title">Recent transactions</span>
+      <button class="see-all-btn" type="button" (click)="navigateToTransactions()">
+        See all
+        <mat-icon class="see-all-icon">chevron_right</mat-icon>
+      </button>
+    </div>
+
+    <app-filter-header
+      searchPlaceholder="Search name, email"
+      [selectOptions]="selectOptions"
+      (filterTransaction)="getTableDataByFilters($event)"
+      (newItemEvent)="handleFilterByName($event)"
+      (fileSelected)="handleFileSelect()"
+     [isExportable]="false"
+      [isFilterable]="false"
+    ></app-filter-header>
+
+    <app-custom-table>
+      <thead thead>
+        <tr>
+          <th>Customer's Name</th>
+          <th>Transaction ID</th>
+          <th>Transaction Type</th>
+          <th>Payment Amount</th>
+          <th>Payment Date</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody tbody>
+        @if (loadingData()) {
+          @for (i of [0, 1, 2]; track $index) {
+            <tr>
+              @for (item of [1,2,3,4,5,6]; track $index) {
+                <td>
+                  <ngx-skeleton-loader animation="progress"
+                    [theme]="{ 'border-radius': '4px', height: '20px', margin: '0' }"></ngx-skeleton-loader>
+                </td>
+              }
+            </tr>
+          }
+        } @else if (data && data.length > 0) {
+          @for (transaction of data; track $index) {
+            <tr>
+              <td>{{ transaction.sourceAccountName || '----' }}</td>
+              <td>{{ transaction.id }}</td>
+              <td>{{ transaction.transactionType | titlecase | removeUnderscore }}</td>
+              <td>{{ transaction.amount | currency: transaction.currency : 'symbol-narrow' }}</td>
+              <td>{{ (transaction.transactionDate | mdate: 'YYYY-MM-DD, h:mm a') || '----' }}</td>
+              <td>
+                <span class="status"
+                  [class.success]="transaction.transactionStatus === 'SUCCESS'"
+                  [class.pending]="transaction.transactionStatus === 'PENDING'"
+                  [class.fail]="transaction.transactionStatus === 'FAILED'">
+                  <span></span>
+                  {{ transaction.transactionStatus | titlecase }}
+                </span>
+              </td>
+              <td class="flex">
+                <button (click)="viewTransactionDetails(transaction)" class="cursor-pointer">
+                  <mat-icon class="theme-fill" svgIcon="eye" style="width: 16px; height: 16px"></mat-icon>
+                </button>
+              </td>
+            </tr>
+          }
+        } @else {
+          <tr>
+            <td colspan="7">
+              <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </app-custom-table>
+  </div>
+
+</div>

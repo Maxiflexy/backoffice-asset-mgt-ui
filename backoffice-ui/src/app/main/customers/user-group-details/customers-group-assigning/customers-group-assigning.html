@@ -1,0 +1,119 @@
+<div class="flex items-center justify-between">
+  <app-custom-back-button
+    [data]="['Customer Management', groupName, 'Add Customer']"
+  ></app-custom-back-button>
+
+  <div class="flex items-center gap-4">
+    <h5 class="!text-sm"><b>{{ selectedCount() }}</b> {{ selectedCount() === 1 ? 'Customer' : 'Customers' }} selected</h5>
+
+    <app-custom-button
+      text="Save"
+      extraStyles="!h-[35px]"
+      [loading]="customerStore.assigning()"
+      (btnClicked)="addCustomer()"
+    ></app-custom-button>
+  </div>
+</div>
+
+<div class="mt-8 bg-table-bg card" animate.enter="slide-in-left">
+  <app-filter-header
+    searchPlaceholder="Search name, email, and customer ID"
+    [selectOptions]="selectOptions"
+    (newItemEvent)="handleFilterByName($event)"
+    (fileSelected)="handleFileSelect($event)"
+    [isAdvFilter]="true"
+    [isExportable]="true"
+    [dateRequired]="true"
+    [filterRequired]="true"
+  >
+  </app-filter-header>
+
+  <app-custom-table>
+    <thead thead>
+      <tr>
+        <th>
+          <mat-checkbox
+            [checked]="isAllCurrentPageSelected()"
+            [indeterminate]="isIndeterminate()"
+            (change)="toggleSelectAll($event.checked)"
+            [disabled]="loadingData() || !data || data.length === 0"
+          ></mat-checkbox>
+        </th>
+        <th>
+          Customer ID
+        </th>
+        <th>Customer Name</th>
+        <th>Email Address</th>
+        <th>Phone Number</th>
+        <th>Gender</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+
+    <tbody tbody>
+      @if (loadingData()) {
+        @for (i of [0, 1, 2]; track $index) {
+        <tr>
+          <td colspan="7">
+            <ngx-skeleton-loader
+              animation="progress"
+              [theme]="{
+                'border-radius': '4px',
+                height: '50px',
+                margin: '0',
+                width: '100%',
+                'background-color': 'var(--background)',
+              }"
+            ></ngx-skeleton-loader>
+          </td>
+        </tr>
+        }
+      } @else if (data && data.length > 0) {
+        @for (user of data; track user.id || $index) {
+          <tr>
+            <td>
+              <mat-checkbox
+                [checked]="isSelected(user)"
+                (change)="toggleCustomer(user, $event.checked)"
+              ></mat-checkbox>
+            </td>
+            <td>{{ user.id }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              {{ user.phoneNumber}}
+            </td>
+            <td>
+              {{ user.gender }}
+            </td>
+            <td>
+              <span class="status" 
+              [class.success]="user.status === customerStatus.ACTIVE"
+              [class.fail]="user.status === customerStatus.DISABLED">
+                <span></span>
+                {{ user.status | titlecase}}
+              </span>
+            </td>
+          </tr>
+        }
+      } @else {
+        <tr>
+          <td colspan="7">
+            <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </app-custom-table>
+  <div>
+    <app-pagination
+      [element]="element"
+      [start]="start"
+      [end]="end"
+      [total]="total"
+      [pageSize]="pageSize"
+      [currentPage]="page + 1"
+      (changePage)="pageChanged($event)"
+    ></app-pagination>
+  </div>
+</div>

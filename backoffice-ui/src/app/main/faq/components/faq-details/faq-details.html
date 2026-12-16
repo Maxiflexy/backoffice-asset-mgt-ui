@@ -1,0 +1,42 @@
+<app-custom-modal heading="FAQ Details">
+  <div body>
+    <div class="!text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Question</p>
+      <p class="!text-sm !text-sidebar-text mt-2">{{ faq.question }}</p>
+    </div>
+
+    <div class="!text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Answer</p>
+      <p class="!text-sm !text-sidebar-text mt-2">
+        {{ faq.answer }}
+      </p>
+    </div>
+
+      <div class="!text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Products</p>
+      @if (faq.productIds.length === 0) {
+        <p class="!text-sm !text-sidebar-text mt-2">No Products</p>
+      } @else {
+        @for(product of faq.productIds; track product) {
+          <p class="!text-sm !text-sidebar-text mt-2">{{ product }}</p>
+        }
+      }
+    </div>
+  </div>
+
+  <div button class="flex gap-8 w-full justify-between">
+    <div class="flex-1">
+      <app-custom-button text="Close" extraStyles="outline" matDialogClose></app-custom-button>
+    </div>
+
+    <div class="flex-1"
+        appFeatureDisplay [featureDisplay]="[permissions.MANAGE_FAQ, permissions.UPDATE_FAQ]" featureDisplayMode="ANY"
+    >
+      <app-custom-button
+        extraStyles="w-full"
+        text="Edit FAQ"
+        (btnClicked)="editFaq()"
+      ></app-custom-button>
+    </div>
+  </div>
+</app-custom-modal>

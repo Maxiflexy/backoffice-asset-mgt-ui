@@ -1,0 +1,7 @@
+{
+  "tailwindCSS.experimental.configFile": "backoffice-ui/src/tailwind.css",
+  "editor.quickSuggestions": {
+    "strings": "on"
+  },
+  "scss.lint.unknownAtRules": "ignore"
+}

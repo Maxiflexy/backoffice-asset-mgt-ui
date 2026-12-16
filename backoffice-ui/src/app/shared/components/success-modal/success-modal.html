@@ -1,0 +1,8 @@
+<div class="p-[40px] bg-modal-bg stripe">
+  <div class="flex flex-col items-center">
+    <mat-icon [svgIcon]="data.icon" style="width: 140px; height: 140px"></mat-icon>
+    <p class="!font-bold !text-heading mt-6 text-center">{{ title }}</p>
+    <p class="!text-xs text-label font-light mt-5 text-center leading-5">{{ description }}</p>
+  </div>
+  <app-custom-button extraStyles="mt-8 !font-medium" [text]="btnText" (click)="confirm()"></app-custom-button>
+</div>

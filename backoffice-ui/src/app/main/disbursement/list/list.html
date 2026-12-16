@@ -1,0 +1,32 @@
+<div class="mt-8 bg-table-bg card" animate.enter="slide-in-left">
+  <app-custom-tabs>
+    <div tabs-extra>
+      <app-filter-header
+        searchPlaceholder="Search name"
+        (newItemEvent)="handleFilterByName($event)"
+        [isExportable]="false"
+        [isFilterable]="false"
+      >
+      </app-filter-header>
+    </div>
+
+    <app-custom-tab title="Pending">
+      <app-disbursement-table
+        [status]="status.PENDING"
+        [searchTerm]="searchTerm()"
+      ></app-disbursement-table>
+    </app-custom-tab>
+    <app-custom-tab title="Approved">
+      <app-disbursement-table
+        [status]="status.APPROVED"
+        [searchTerm]="searchTerm()"
+      ></app-disbursement-table>
+    </app-custom-tab>
+    <app-custom-tab title="Declined">
+      <app-disbursement-table
+        [status]="status.REJECTED"
+        [searchTerm]="searchTerm()"
+      ></app-disbursement-table>
+    </app-custom-tab>
+  </app-custom-tabs>
+</div>

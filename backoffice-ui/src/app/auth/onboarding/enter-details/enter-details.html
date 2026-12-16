@@ -1,0 +1,39 @@
+<div>
+  <h3>Welcome</h3>
+  <p class="subheading mt-6">Enter your personal details below to complete your onboarding.</p>
+
+  <form [formGroup]="form" class="mt-8">
+    <div>
+      <label>First name</label>
+      <app-custom-input
+        type="text"
+        placeholder="Enter first name"
+        [control]="getControl('firstName')"
+      ></app-custom-input>
+    </div>
+
+    <div class="mt-4">
+      <label>Last name</label>
+      <app-custom-input
+        type="text"
+        placeholder="Enter last name"
+        [control]="getControl('lastName')"
+      ></app-custom-input>
+    </div>
+
+      <div class="mt-4">
+      <label>Phone number</label>
+      <app-custom-input
+        type="phone"
+        [control]="getControl('phoneNumber')"
+      ></app-custom-input>
+    </div>
+
+    <app-custom-button
+      extraStyles="mt-8"
+      text="Proceed"
+      [disabled]="form.invalid"
+      (btnClicked)="proceed()"
+    ></app-custom-button>
+  </form>
+</div>

@@ -1,0 +1,101 @@
+<div class="flex items-center justify-between">
+  <app-custom-back-button [data]="breadcrumb()"></app-custom-back-button>
+  <app-custom-button
+    text="Export Notification Report"
+    icon="file_download"
+    extraStyles="!h-[35px]"
+    [loading]="exporting()"
+    (btnClicked)="exportReport()"
+  ></app-custom-button>
+</div>
+
+@if (store.loading()) {
+  <div class="mt-6 flex flex-col gap-4 max-w-[760px]">
+    <ngx-skeleton-loader animation="progress" [theme]="{ 'border-radius': '8px', height: '120px', margin: '0', 'background-color': 'var(--background)' }"></ngx-skeleton-loader>
+    <ngx-skeleton-loader animation="progress" [theme]="{ 'border-radius': '8px', height: '300px', margin: '0', 'background-color': 'var(--background)' }"></ngx-skeleton-loader>
+  </div>
+} @else if (notification()) {
+  <div class="mt-6 max-w-[760px]">
+    <div class="card bg-table-bg flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="!font-semibold !text-base text-color-text">{{ notification()!.title }}</p>
+          <p class="mt-1 !text-sm text-label">{{ notification()!.body }}</p>
+        </div>
+        <span class="status shrink-0" [ngClass]="statusClass(notification()!.status)">
+          <span></span>{{ notification()!.status | titlecase }}
+        </span>
+      </div>
+
+      @if (notification()!.statusDescription) {
+        <p class="!text-xs text-label -mt-2">{{ notification()!.statusDescription }}</p>
+      }
+
+      <div class="grid grid-cols-3 gap-4 pt-4 border-t border-input-border">
+        <div>
+          <p class="!text-xs text-label mb-1">Created Date</p>
+          <p class="!text-sm text-color-text font-medium">{{ formatDate(notification()!.createdAt) }}</p>
+        </div>
+        <div>
+          <p class="!text-xs text-label mb-1">Push Time</p>
+          <p class="!text-sm text-color-text font-medium">{{ pushTimeLabel(notification()!) }}</p>
+        </div>
+        <div>
+          <p class="!text-xs text-label mb-1">Send Date</p>
+          <p class="!text-sm text-color-text font-medium">
+            {{ formatDate(notification()!.scheduledAt || notification()!.sentAt) }}
+          </p>
+        </div>
+        <div>
+          <p class="!text-xs text-label mb-1">Audience</p>
+          <p class="!text-sm text-color-text font-medium">{{ audienceLabel(notification()!) }}</p>
+        </div>
+        <div>
+          <p class="!text-xs text-label mb-1">Device Types</p>
+          <p class="!text-sm text-color-text font-medium">{{ deviceTypesLabel(notification()!) }}</p>
+        </div>
+        <div>
+          <p class="!text-xs text-label mb-1">Recipients</p>
+          <p class="!text-sm text-color-text font-medium">{{ recipientCountLabel(notification()!) }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 card bg-table-bg">
+      <div class="flex items-center justify-between mb-2">
+        <p class="!font-semibold text-color-text">Recipients</p>
+        <span class="text-sm text-label">{{ recipientCountLabel(notification()!) }}</span>
+      </div>
+
+      <app-filter-header
+        searchPlaceholder="Search name, email, and customer ID"
+        [isFilterable]="false"
+        [isExportable]="false"
+      ></app-filter-header>
+
+      <app-custom-table>
+        <thead thead>
+          <tr>
+            <th>Customer ID</th>
+            <th>Customer Name</th>
+            <th>Email Address</th>
+            <th>Phone Number</th>
+            <th>Gender</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody tbody>
+          <tr>
+            <td colspan="6" class="py-6 text-center text-label text-sm">
+              @if (notification()!.audience === 'ALL_CUSTOMERS') {
+                Sent to all customers
+              } @else {
+                Recipient details not available.
+              }
+            </td>
+          </tr>
+        </tbody>
+      </app-custom-table>
+    </div>
+  </div>
+}

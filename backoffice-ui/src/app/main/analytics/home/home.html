@@ -1,0 +1,343 @@
+<div class="analytics-page" animate.enter="slide-in-left">
+
+  <!-- Period Filter -->
+  <div class="period-filters">
+    @for (filter of periodFilters; track filter.value) {
+      <button
+        class="filter-btn"
+        [class.active]="activePeriod() === filter.value"
+        (click)="selectPeriod(filter.value)"
+      >
+        {{ filter.label }}
+      </button>
+    }
+  </div>
+
+  <!-- KPI Tiles -->
+  <div class="kpi-grid">
+    @if (analyticsStore.loading()) {
+      @for (i of [1,2,3,4,5]; track $index) {
+        <div class="kpi-tile">
+          <ngx-skeleton-loader [theme]="{ height: '20px', 'border-radius': '4px', 'margin-bottom': '8px' }"></ngx-skeleton-loader>
+          <ngx-skeleton-loader [theme]="{ height: '32px', 'border-radius': '4px' }"></ngx-skeleton-loader>
+        </div>
+      }
+    } @else {
+      <div class="kpi-tile dark">
+        <div class="kpi-header">
+          <span class="kpi-icon-wrap">
+            <mat-icon svgIcon="moneys" class="kpi-svg-icon"></mat-icon>
+          </span>
+          <span class="kpi-label">Investment purchases</span>
+        </div>
+        <div class="kpi-value">{{ formatCurrency(analyticsData()?.summary?.investmentPurchaseTotal) }}</div>
+      </div>
+
+      <div class="kpi-tile dark">
+        <div class="kpi-header">
+          <span class="kpi-icon-wrap">
+            <mat-icon svgIcon="moneys" class="kpi-svg-icon"></mat-icon>
+          </span>
+          <span class="kpi-label">Liquidations</span>
+        </div>
+        <div class="kpi-value">{{ formatCurrency(analyticsData()?.summary?.liquidationTotal) }}</div>
+      </div>
+
+      <div class="kpi-tile dark">
+        <div class="kpi-header">
+          <span class="kpi-icon-wrap">
+            <mat-icon svgIcon="moneys" class="kpi-svg-icon"></mat-icon>
+          </span>
+          <span class="kpi-label">Avg. purchase amount</span>
+        </div>
+        <div class="kpi-value">{{ formatCurrency(analyticsData()?.summary?.averagePurchaseAmount) }}</div>
+      </div>
+
+      <div class="kpi-tile dark">
+        <div class="kpi-header">
+          <span class="kpi-icon-wrap">
+            <mat-icon svgIcon="moneys" class="kpi-svg-icon"></mat-icon>
+          </span>
+          <span class="kpi-label">Avg. liquidation amount</span>
+        </div>
+        <div class="kpi-value">{{ formatCurrency(analyticsData()?.summary?.averageLiquidationAmount) }}</div>
+      </div>
+
+      <div class="kpi-tile dark">
+        <div class="kpi-header">
+          <span class="kpi-icon-wrap">
+            <mat-icon svgIcon="trend-up" class="kpi-svg-icon"></mat-icon>
+          </span>
+          <span class="kpi-label">Transaction Success Rate</span>
+        </div>
+        <div class="kpi-value success-value">{{ formatPercent(analyticsData()?.summary?.transactionSuccessRate) }}</div>
+      </div>
+    }
+  </div>
+
+  <!-- Net Inflows + Monthly Breakdown -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">Net Inflows vs Outflows:</span>
+        <div class="chart-legend-inline">
+          <span class="legend-dot" style="background:#e8ab38"></span>
+          <span class="legend-text">Investment Purchases</span>
+          <span class="legend-dot" style="background:#22c55e"></span>
+          <span class="legend-text">Liquidations</span>
+        </div>
+      </div>
+      @if (analyticsStore.loading()) {
+        <ngx-skeleton-loader [theme]="{ height: '180px', 'border-radius': '8px' }"></ngx-skeleton-loader>
+      } @else {
+        <div class="chart-container">
+          <canvas id="netInflowsChart" #chartCanvas></canvas>
+        </div>
+      }
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">Monthly breakdown</span>
+        <div class="chart-legend-inline">
+          <span class="legend-dot" style="background:#e8ab38"></span>
+          <span class="legend-text">Investment Purchases</span>
+          <span class="legend-dot" style="background:#22c55e"></span>
+          <span class="legend-text">Liquidations</span>
+        </div>
+      </div>
+      @if (analyticsStore.loading()) {
+        @for (i of [1,2,3]; track $index) {
+          <div class="monthly-row-skeleton">
+            <ngx-skeleton-loader [theme]="{ height: '48px', 'border-radius': '4px' }"></ngx-skeleton-loader>
+          </div>
+        }
+      } @else {
+        <div class="monthly-breakdown">
+          @for (item of monthlyBreakdownItems(); track $index) {
+            <div class="monthly-item">
+              <span class="monthly-period">{{ formatPeriod(item.periodStart) }}</span>
+              <div class="monthly-values">
+                <span class="monthly-purchase">{{ formatCurrency(item.purchases) }}</span>
+                <span class="monthly-liquidation">{{ formatCurrency(item.liquidations) }}</span>
+              </div>
+            </div>
+          }
+          @if (!monthlyBreakdownItems().length) {
+            <p class="empty-text">No data available</p>
+          }
+        </div>
+        <div class="monthly-pagination">
+          <span class="pagination-info">
+            {{ (monthlyBreakdownPage() + 1).toString().padStart(2, '0') }}/{{ monthlyBreakdownPages().toString().padStart(2, '0') }}
+          </span>
+          <div class="pagination-controls">
+            @if (monthlyBreakdownPage() > 0) {
+              <button class="page-btn" (click)="prevMonthlyPage()">
+                <mat-icon>chevron_left</mat-icon>
+              </button>
+            }
+            @if (monthlyBreakdownPage() < monthlyBreakdownPages() - 1) {
+              <button class="page-btn" (click)="nextMonthlyPage()">
+                <mat-icon>chevron_right</mat-icon>
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Product Category Legends -->
+  <div class="category-legends">
+    <span class="legend-label">Legends:</span>
+    @for (legend of productCategoryLegends(); track legend.key) {
+      <div class="legend-item">
+        <span class="legend-dot" [style.background]="legend.color"></span>
+        <span class="legend-text">{{ legend.label }}</span>
+      </div>
+    }
+  </div>
+
+  <!-- AUM + Volume Stacked Charts -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">AUM by Product Category</span>
+      </div>
+      @if (analyticsStore.loading()) {
+        <ngx-skeleton-loader [theme]="{ height: '200px', 'border-radius': '8px' }"></ngx-skeleton-loader>
+      } @else {
+        <div class="chart-container">
+          <canvas id="aumChart" #chartCanvas></canvas>
+        </div>
+      }
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">Volume by Product Category</span>
+      </div>
+      @if (analyticsStore.loading()) {
+        <ngx-skeleton-loader [theme]="{ height: '200px', 'border-radius': '8px' }"></ngx-skeleton-loader>
+      } @else {
+        <div class="chart-container">
+          <canvas id="volumeChart" #chartCanvas></canvas>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- New Customers Over Time -->
+  <div class="chart-card full-width">
+    <div class="chart-card-header">
+      <span class="chart-title">New Customers Over Time</span>
+    </div>
+    @if (analyticsStore.loading()) {
+      <ngx-skeleton-loader [theme]="{ height: '180px', 'border-radius': '8px' }"></ngx-skeleton-loader>
+    } @else {
+      <div class="chart-container">
+        <canvas id="newCustomersChart" #chartCanvas></canvas>
+      </div>
+    }
+  </div>
+
+  <!-- Donut Charts Row -->
+  <div class="donuts-row">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">Currency Exposure Split</span>
+      </div>
+      @if (analyticsStore.loading()) {
+        <ngx-skeleton-loader [theme]="{ height: '160px', width: '160px', 'border-radius': '50%', margin: 'auto' }"></ngx-skeleton-loader>
+      } @else {
+        <div class="donut-wrapper">
+          <div class="donut-container">
+            <canvas id="currencyChart" #chartCanvas></canvas>
+          </div>
+          <div class="donut-legend">
+            @for (item of analyticsData()?.currencyExposure ?? []; track $index) {
+              <div class="donut-legend-item">
+                <span class="legend-dot" [style.background]="$index === 0 ? '#e8ab38' : '#22c55e'"></span>
+                <span class="legend-key">{{ item.currency }}</span>
+                <span class="legend-pct">{{ item.percentage }}%</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">Active vs Disabled Products</span>
+      </div>
+      @if (analyticsStore.loading()) {
+        <ngx-skeleton-loader [theme]="{ height: '160px', width: '160px', 'border-radius': '50%', margin: 'auto' }"></ngx-skeleton-loader>
+      } @else {
+        <div class="donut-wrapper">
+          <div class="donut-container">
+            <canvas id="activeDisabledChart" #chartCanvas></canvas>
+          </div>
+          <div class="donut-legend">
+            <div class="donut-legend-item">
+              <span class="legend-dot" style="background:#22c55e"></span>
+              <span class="legend-key">Active</span>
+              <span class="legend-pct">{{ activeProductsPercent }}%</span>
+            </div>
+            <div class="donut-legend-item">
+              <span class="legend-dot" style="background:#ef4444"></span>
+              <span class="legend-key">Disabled</span>
+              <span class="legend-pct">{{ disabledProductsPercent }}%</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">New vs Repeat Investors</span>
+      </div>
+      @if (analyticsStore.loading()) {
+        <ngx-skeleton-loader [theme]="{ height: '160px', width: '160px', 'border-radius': '50%', margin: 'auto' }"></ngx-skeleton-loader>
+      } @else {
+        <div class="donut-wrapper">
+          <div class="donut-container">
+            <canvas id="newRepeatChart" #chartCanvas></canvas>
+          </div>
+          <div class="donut-legend">
+            <div class="donut-legend-item">
+              <span class="legend-dot" style="background:#e8ab38"></span>
+              <span class="legend-key">New</span>
+              <span class="legend-pct">{{ newInvestorsPercent }}%</span>
+            </div>
+            <div class="donut-legend-item">
+              <span class="legend-dot" style="background:#22c55e"></span>
+              <span class="legend-key">Repeat</span>
+              <span class="legend-pct">{{ repeatInvestorsPercent }}%</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Volume by Product + Leaderboard -->
+  <div class="charts-row bottom-row">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <span class="chart-title">Volume by Product Category</span>
+      </div>
+      @if (analyticsStore.loading()) {
+        <ngx-skeleton-loader [theme]="{ height: '160px', width: '160px', 'border-radius': '50%', margin: 'auto' }"></ngx-skeleton-loader>
+      } @else {
+        <div class="donut-and-legend-row">
+          <div class="donut-container small">
+            <canvas id="volumeByProductChart" #chartCanvas></canvas>
+          </div>
+          <div class="category-legend-list">
+            @for (item of analyticsData()?.volumeShareByCategory ?? []; track $index) {
+              <div class="donut-legend-item">
+                <span class="legend-dot" [style.background]="getCategoryColor(item.categoryName)"></span>
+                <span class="legend-key">{{ getCategoryLabel(item.categoryName) }}</span>
+              </div>
+            }
+            @if (!analyticsData()?.volumeShareByCategory?.length) {
+              @for (l of productCategoryLegends().slice(0,9); track $index) {
+                <div class="donut-legend-item">
+                  <span class="legend-dot" [style.background]="l.color"></span>
+                  <span class="legend-key">{{ l.label }}</span>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="chart-card leaderboard-card">
+      <div class="chart-card-header">
+        <span class="chart-title">Customer Investment Leaderboard</span>
+      </div>
+      @if (analyticsStore.loading()) {
+        @for (i of [1,2,3,4,5]; track $index) {
+          <ngx-skeleton-loader [theme]="{ height: '32px', 'border-radius': '4px', 'margin-bottom': '8px' }"></ngx-skeleton-loader>
+        }
+      } @else {
+        <div class="leaderboard-list">
+          @for (entry of analyticsData()?.leaderboard ?? []; track $index) {
+            <div class="leaderboard-item">
+              <span class="leaderboard-name">{{ entry.customerName }}</span>
+              <span class="leaderboard-amount">{{ formatCurrency(entry.totalVolume) }}</span>
+            </div>
+          }
+          @if (!analyticsData()?.leaderboard?.length) {
+            <p class="empty-text">No data available</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,17 @@
+@if (context.record(); as record) {
+  <p class="!text-xs text-label mt-8">
+    The customer-kyc endpoint only reports completion of this step, not the underlying investment
+    experience answers (objective, knowledge, experience, timeframe).
+  </p>
+  <div class="mt-4 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5" animate.enter="fade-out">
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Investment experience completed</p>
+      <p class="!text-[13px] !font-semibold !text-heading">{{ record.investmentExperienceCompleted ? 'Yes' : 'No' }}</p>
+    </div>
+
+    <div class="min-w-0">
+      <p class="!mb-2 !font-light !text-sm">Can buy investment products</p>
+      <p class="!text-[13px] !font-semibold !text-heading">{{ record.canBuyInvestmentProducts ? 'Yes' : 'No' }}</p>
+    </div>
+  </div>
+}

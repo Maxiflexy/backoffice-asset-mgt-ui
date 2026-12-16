@@ -1,0 +1,123 @@
+<div animate.enter="slide-in-left">
+  <div class="flex items-center justify-between gap-4 flex-wrap">
+    <app-custom-back-button [data]="breadcrumb" (click)="goBack()"></app-custom-back-button>
+
+    <app-custom-button
+      text="Create New Banner"
+      width="auto"
+      extraStyles="!h-[35px] !text-xs !px-5"
+      (btnClicked)="createBanner()"
+    ></app-custom-button>
+  </div>
+
+  <div class="mt-6">
+    <app-filter-header
+      [selectOptions]="statusFilterOptions"
+      [isExportable]="false"
+      [dateRequired]="false"
+      (filterSelected)="statusFilterChanged($event)"
+    ></app-filter-header>
+  </div>
+
+  @if (store.error()) {
+    <div class="mt-8 bg-primary/8 card flex flex-col items-center gap-3 py-10">
+      <p class="!text-sm !font-semibold">Unable to load banners</p>
+      <p class="!text-xs text-label text-center max-w-[320px]">{{ store.error() }}</p>
+      <app-custom-button
+        text="Try again"
+        width="auto"
+        extraStyles="!bg-primary/8 !text-primary !text-xs !h-[35px] !px-6"
+        [type]="'button'"
+        (btnClicked)="retry()"
+      ></app-custom-button>
+    </div>
+  } @else if (store.loading() && !store.loaded()) {
+    <div class="mt-8 grid md:grid-cols-3 gap-4">
+      @for (item of [1, 2, 3]; track $index) {
+        <div class="card bg-gray">
+          <ngx-skeleton-loader
+            animation="progress"
+            [theme]="{ 'border-radius': '4px', height: '20px', margin: '0', width: '60%' }"
+          ></ngx-skeleton-loader>
+          <div class="mt-4">
+            <ngx-skeleton-loader animation="progress" [theme]="skeletonTheme"></ngx-skeleton-loader>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (store.banners().length === 0) {
+    <div class="mt-8 card bg-gray">
+      <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+    </div>
+  } @else {
+    <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (banner of store.banners(); track banner.campaignId) {
+        <div class="card bg-gray flex flex-col">
+          <div class="flex items-center justify-between gap-3">
+            <p class="!text-white !font-medium truncate" [title]="banner.title">
+              {{ banner.title }}
+            </p>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <mat-slide-toggle
+                [checked]="banner.enabled"
+                [disabled]="store.toggling()"
+                (change)="toggleBanner(banner, $event)"
+                [attr.aria-label]="'Toggle ' + banner.title"
+              ></mat-slide-toggle>
+
+              <button
+                type="button"
+                class="cursor-pointer grid place-content-center"
+                [matMenuTriggerFor]="menu"
+                [attr.aria-label]="'Actions for ' + banner.title"
+              >
+                <mat-icon svgIcon="more-white" style="width: 16px"></mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="mt-4 rounded-[10px] overflow-hidden cursor-pointer block w-full"
+            (click)="viewBanner(banner)"
+            [attr.aria-label]="'View ' + banner.title"
+          >
+            <img
+              [src]="banner.webImageUrl"
+              [alt]="banner.title"
+              class="w-full aspect-[3/1] object-cover"
+              loading="lazy"
+            />
+          </button>
+
+          <mat-menu #menu="matMenu" yPosition="below" xPosition="before">
+            <div class="flex flex-col">
+              <button
+                (click)="viewBanner(banner)"
+                mat-menu-item
+                class="text-left text-color-text !border-b !border-input-border py-2 px-4"
+              >
+                <span class="font-primary text-sm">View banner</span>
+              </button>
+              <button
+                (click)="editBanner(banner)"
+                mat-menu-item
+                class="text-left text-color-text !border-b !border-input-border py-2 px-4"
+              >
+                <span class="font-primary text-sm">Edit banner</span>
+              </button>
+              <button
+                (click)="deleteBanner(banner)"
+                mat-menu-item
+                class="text-left !text-danger py-2 px-4"
+              >
+                <span class="font-primary text-sm">Delete banner</span>
+              </button>
+            </div>
+          </mat-menu>
+        </div>
+      }
+    </div>
+  }
+</div>

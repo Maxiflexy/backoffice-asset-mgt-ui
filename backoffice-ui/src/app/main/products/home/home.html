@@ -1,0 +1,24 @@
+<app-tab-wizard [items]="tabs">
+  <div button>
+    @if (activeSegment === 'product-categories') {
+      <app-custom-button
+      appFeatureDisplay [featureDisplay]="[permissions.INITIATE_CREATE_PRODUCT_CATEGORY]" featureDisplayMode="ANY"
+        animate.enter="fade-in"
+        icon="add"
+        text="Create New Category"
+        extraStyles="text-sm font-medium !h-[38px]"
+        (btnClicked)="createCategory()"
+      ></app-custom-button>
+    } @else {
+      <app-custom-button
+      appFeatureDisplay [featureDisplay]="[permissions.INITIATE_CREATE_PRODUCT]" featureDisplayMode="ANY"
+        animate.enter="fade-in"
+        icon="add"
+        text="Create New Product"
+        extraStyles="text-sm font-medium !h-[38px]"
+        (btnClicked)="createProduct()"
+      ></app-custom-button>
+    }
+  </div>
+</app-tab-wizard>
+<router-outlet></router-outlet>

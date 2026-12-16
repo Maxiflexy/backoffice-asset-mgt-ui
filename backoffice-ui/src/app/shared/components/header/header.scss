@@ -1,0 +1,27 @@
+@media (min-width: 1025px) {
+  .mat-toolbar-row {
+    padding-left: 0;
+  }
+}
+
+.avatar ::ng-deep {
+  .avatar-content {
+    font-family: 'Poppins', serif !important;
+  }
+}
+
+@media (min-width: 768px) {
+  input {
+    --width: 300px;
+  }
+
+  h1 {
+    --size: 25px;
+  }
+}
+
+@media (min-width: 1024px) {
+  h1 {
+    --size: 30px;
+  }
+}

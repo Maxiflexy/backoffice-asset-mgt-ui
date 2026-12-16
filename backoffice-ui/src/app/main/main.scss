@@ -1,0 +1,55 @@
+mat-sidenav {
+  margin: 0;
+  width: 270px;
+  padding: 0 16px;
+  transition: width 0.3s ease, padding 0.3s ease;
+
+  &.collapsed {
+    width: 80px;
+    padding: 0 8px;
+  }
+}
+
+mat-sidenav-content {
+  transition: margin-left 0.3s ease;
+}
+
+.minimizer-btn {
+  width: 32px;
+  height: 32px;
+
+  .minimizer-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  @media (max-width: 1024px) {
+    display: none !important;
+  }
+}
+
+main {
+  max-width: 1680px;
+  margin-inline: auto;
+  overflow-x: hidden;
+}
+
+mat-sidenav-container {
+  height: 100vh;
+}
+
+// @media (min-width: 1025px) {
+//   .header-wrapper,
+//   .content {
+//     // padding-left: 3rem;
+//   }
+// }
+
+.mat-drawer-side {
+  border-radius: 0px;
+}
+
+.mat-drawer {
+  overflow: unset !important;
+}

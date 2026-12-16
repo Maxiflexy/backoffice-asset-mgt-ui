@@ -1,0 +1,130 @@
+<div animate.enter="slide-in-left">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <app-custom-back-button
+      [data]="['Onboarding & KYC', context.record()?.fullName || '']"
+    ></app-custom-back-button>
+
+    @if (context.record(); as record) {
+      @if (record.kycStatus !== 'COMPLETED') {
+        <div class="!flex items-center gap-3 sm:gap-4 flex-wrap" appFeatureDisplay [featureDisplay]="[permissions.TREAT_CUSTOMER_KYC]" featureDisplayMode="ANY">
+          <app-custom-button
+            icon="warn"
+            text="Decline KYC"
+            extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[35px]"
+            [disabled]="approving()"
+            (btnClicked)="decline()"
+          ></app-custom-button>
+          <app-custom-button
+            text="Approve KYC"
+            extraStyles="!h-[35px]"
+            [loading]="approving()"
+            (btnClicked)="approveKYC()"
+          ></app-custom-button>
+        </div>
+      }
+    }
+  </div>
+
+  @if (context.loading()) {
+    <div class="mt-8 bg-primary/8 card">
+      <ngx-skeleton-loader
+        animation="progress"
+        [theme]="{ 'border-radius': '4px', height: '120px', margin: '0' }"
+      ></ngx-skeleton-loader>
+    </div>
+  } @else if (context.notFound()) {
+    <div class="mt-8 bg-primary/8 card">
+      <p class="!text-sm text-label">This KYC record could not be found.</p>
+    </div>
+  } @else if (context.record(); as record) {
+    <div class="mt-8 bg-primary/8 card">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+          <ngx-avatars
+            [name]="record.fullName"
+            [round]="false"
+            bgColor="#f6f8fa"
+            [cornerRadius]="8"
+            [style]="{ fontSize: '16px' }"
+            fgColor="#000000"
+          >
+          </ngx-avatars>
+
+          <div class="min-w-0">
+            <h5 class="!mb-1 truncate">{{ record.fullName }}</h5>
+            <p class="!text-sm text-label truncate">{{ record.email }}</p>
+          </div>
+        </div>
+
+        <h5 class="!text-sm !font-normal py-1 px-4 rounded-[6px] border border-[#8F8C89] shrink-0 self-start sm:self-auto">
+          KYC Status:
+          <span
+            class="status"
+            [class.success]="record.kycStatus === 'MANDATORY_APPROVED'"
+            [class.fail]="record.kycStatus === 'DECLINED'"
+            [class.pending]="record.kycStatus !== 'MANDATORY_APPROVED' && record.kycStatus !== 'DECLINED'"
+          >
+            <span></span>
+            {{ formatLabel(record.kycStatus) }}
+          </span>
+        </h5>
+      </div>
+
+      <div class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Firstname</p>
+          <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="record.firstName || '—'">{{ record.firstName || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Lastname</p>
+          <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="record.lastName || '—'">{{ record.lastName || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Email Address</p>
+          <p class="!text-[13px] !font-semibold !text-heading break-all" [title]="record.email || '—'">{{ record.email || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Phone number</p>
+          <p class="!text-[13px] !font-semibold !text-heading break-words" [title]="record.phoneNumber || '—'">{{ record.phoneNumber || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Customer User ID</p>
+          <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="record.customerUserId || '—'">{{ record.customerUserId || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Identity Type</p>
+          <p class="!text-[13px] !font-semibold !text-heading break-words">{{ formatLabel(record.identityType) }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Identity Number</p>
+          <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="record.identityNumber || '—'">{{ record.identityNumber || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Bank</p>
+          <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="record.bankName || '—'">{{ record.bankName || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Account Number</p>
+          <p class="!text-[13px] !font-semibold !text-heading break-words">{{ record.accountNumber || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Next KYC Step</p>
+          <p class="!text-[13px] !font-semibold !text-heading break-words">
+            {{ record.nextKycStep ? formatLabel(record.nextKycStep) : 'None' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <app-customer-details-tabs></app-customer-details-tabs>
+  }
+</div>

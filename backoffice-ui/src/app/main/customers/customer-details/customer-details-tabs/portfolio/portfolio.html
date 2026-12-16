@@ -1,0 +1,103 @@
+<div animate.enter="slide-in-left">
+  <div class="bg-table-bg !rounded-[16px] card mt-8">
+    <p class="!text-sm">Combined balance</p>
+    @if (combinedBalance() === null) {
+      <ngx-skeleton-loader
+        animation="progress"
+        [theme]="{ 'border-radius': '4px', height: '24px', width: '140px', margin: '4px 0 0' }"
+      ></ngx-skeleton-loader>
+    } @else {
+      <h4 class="!text-xl font-bold mt-1">
+        {{ combinedBalance() | currency: 'NGN' : 'symbol-narrow' }}
+      </h4>
+    }
+  </div>
+
+  <div class="mt-8 bg-table-bg card">
+    <app-filter-header
+      [selectOptions]="selectOptions"
+      (filterTransaction)="getTableDataByFilters($event)"
+      (newItemEvent)="handleFilterByName($event)"
+      [isAdvFilter]="true"
+      [isExportable]="false"
+      [dateRequired]="false"
+      [filterRequired]="true"
+    >
+    </app-filter-header>
+
+    <app-custom-table>
+      <thead thead>
+        <tr>
+          <th>Investment Name</th>
+          <th>Category</th>
+          <th>Amount Invested</th>
+          <th>Current Investment Value</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody tbody>
+        @if (loadingData()) {
+          @for (i of [0, 1, 2]; track $index) {
+            <tr>
+              @for (item of [1, 2, 3, 4, 5, 6, 7]; track $index) {
+                <td>
+                  <ngx-skeleton-loader
+                    animation="progress"
+                    [theme]="{ 'border-radius': '4px', height: '20px', margin: '0' }"
+                  ></ngx-skeleton-loader>
+                </td>
+              }
+            </tr>
+          }
+        } @else if (data && data.length > 0) {
+          @for (investment of data; track investment.id) {
+            <tr>
+              <td>{{ investment.productName || investment.investmentLabel || '--' }}</td>
+              <td>{{ investment.productCategoryName || '--' }}</td>
+              <td>{{ investment.depositAmount | currency: 'NGN' : 'symbol-narrow' }}</td>
+              <td>{{ investment.accountBalance | currency: 'NGN' : 'symbol-narrow' }}</td>
+              <td>
+                <span
+                  class="status"
+                  [class.success]="investment.accountStatus === 'ACTIVE'"
+                  [class.pending]="investment.accountStatus === 'MATURED'"
+                  [class.fail]="investment.accountStatus === 'CLOSED'"
+                >
+                  <span></span>
+                  {{ investment.accountStatus | titlecase }}
+                </span>
+              </td>
+              <td class="flex">
+                <button (click)="viewDetails(investment)" class="cursor-pointer">
+                  <mat-icon
+                    class="theme-fill"
+                    svgIcon="eye"
+                    style="width: 16px; height: 16px"
+                  ></mat-icon>
+                </button>
+              </td>
+            </tr>
+          }
+        } @else {
+          <tr>
+            <td colspan="7">
+              <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </app-custom-table>
+    @if (data && data.length > 0) {
+      <app-pagination
+        [element]="element"
+        [start]="start"
+        [end]="end"
+        [total]="total"
+        [pageSize]="pageSize"
+        [currentPage]="page + 1"
+        (changePage)="pageChanged($event)"
+      ></app-pagination>
+    }
+  </div>
+</div>

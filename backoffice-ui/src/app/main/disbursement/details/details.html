@@ -1,0 +1,55 @@
+<div class="flex items-center justify-between flex-wrap gap-4">
+  <app-custom-back-button
+    [data]="['Approvals', 'Disbursement Approvals Details']"
+  ></app-custom-back-button>
+
+  <div class="flex items-center gap-4">
+    <app-custom-button
+      icon="warn"
+      text="Decline"
+      extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[35px]"
+      (btnClicked)="decline()"
+    ></app-custom-button>
+
+    <app-custom-button
+      text="Approve"
+      extraStyles="!h-[35px] !text-xs"
+      (btnClicked)="approve()"
+    ></app-custom-button>
+  </div>
+</div>
+
+<div class="mt-8">
+  <div class="bg-primary/7 card grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-5">
+    <div>
+      <p class="!text-xs">Customer’s Name</p>
+      <p class="!text-sm !font-semibold mt-1 !text-heading">Floyd Miles</p>
+    </div>
+    <div>
+      <p class="!text-xs">Transaction ID</p>
+      <p class="!text-sm !font-semibold mt-1 !text-heading">0123456789</p>
+    </div>
+    <div>
+      <p class="!text-xs">Destination Bank</p>
+      <p class="!text-sm !font-semibold mt-1 !text-heading">Stanbic IBTC</p>
+    </div>
+
+    <div>
+      <p class="!text-xs">Amount</p>
+      <p class="!text-sm !font-semibold mt-1 !text-heading">₦4,000,000</p>
+    </div>
+
+    <div>
+      <p class="!text-xs">Payment Date</p>
+      <p class="!text-sm !font-semibold mt-1 !text-heading">12 Apr, 2026, 10:00am</p>
+    </div>
+
+    <div>
+      <p class="!text-xs">Status</p>
+      <p class="status pending">
+        <span></span>
+        Pending
+      </p>
+    </div>
+  </div>
+</div>

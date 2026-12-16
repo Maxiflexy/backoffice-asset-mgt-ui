@@ -1,0 +1,83 @@
+<app-custom-back-button [data]="breadcrumb()"></app-custom-back-button>
+
+<p class="mt-4 text-sm text-label">Let’s create your new product category.</p>
+
+
+<form class="mt-8 max-w-[560px] flex flex-col gap-4">
+  <div>
+    <label>Class</label>
+    <div
+      class="h-[45px] flex items-center justify-between px-4 rounded-[10px] border border-input-border bg-input-bg text-input-text"
+    >
+      <span>{{ classLabel(selectedClass()) }}</span>
+      <mat-icon svgIcon="lock" style="width: 14px; height: 14px"></mat-icon>
+    </div>
+  </div>
+
+  <div>
+    <label>Category Name</label>
+    <app-custom-input
+      type="select"
+      placeholder="Select category name"
+      [selectOptions]="selectedClassOptions()"
+      key="categoryName"
+      label="label"
+      [control]="getControl('name')"
+    ></app-custom-input>
+  </div>
+
+  <!-- Setup -->
+  <div class="border border-input-border rounded-[10px] overflow-hidden">
+    <button
+      type="button"
+      class="w-full flex items-center justify-between bg-table-bg border-0 py-3.5 px-4 cursor-pointer font-medium text-heading"
+      (click)="toggleSetup()"
+    >
+      <span>Setup</span>
+      <span class="text-primary text-[13px] font-medium">{{
+        setupOpen() ? 'Collapse −' : 'Expand +'
+      }}</span>
+    </button>
+
+    @if (setupOpen()) {
+      <div class="p-4 flex flex-col gap-4">
+        <div>
+          <label>CBA Accounting Rule</label>
+          <app-custom-input
+            type="select"
+            placeholder="Select accounting rule"
+            [selectOptions]="template()?.accountingRuleOptions || []"
+            [key]="'cbaEnumId'"
+            [label]="'displayName'"
+            [control]="getControl('cbaAccountingRuleId')"
+            [disable]="!!editingCategoryId"
+            [locked]="!!editingCategoryId"
+          ></app-custom-input>
+        </div>
+
+        <div>
+          <label>Currency</label>
+          <app-custom-input
+            type="select"
+            placeholder="Select currency"
+            [selectOptions]="template()?.currencyOptions || []"
+            [key]="'currency'"
+            [label]="'cbaCurrencyName'"
+            [control]="getControl('currency')"
+            [disable]="!!editingCategoryId"
+            [locked]="!!editingCategoryId"
+          ></app-custom-input>
+        </div>
+      </div>
+    }
+  </div>
+
+  <app-custom-button
+    type="button"
+    [text]="editingCategoryId ? 'Save update' : 'Continue'"
+    extraStyles="mt-4"
+    [disabled]="form.invalid"
+    [loading]="categoryStore.creating() || categoryStore.updating()"
+    (btnClicked)="proceed()"
+  ></app-custom-button>
+</form>

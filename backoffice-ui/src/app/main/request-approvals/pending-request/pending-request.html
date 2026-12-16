@@ -1,0 +1,103 @@
+<div class="mt-8 bg-table-bg card" animate.enter="slide-in-left">
+  <app-filter-header
+    searchPlaceholder="Search name, email, and customer ID"
+    (newItemEvent)="handleFilterByName($event)"
+    [isExportable]="false"
+    [isFilterable]="false"
+  >
+  </app-filter-header>
+
+  <app-custom-table>
+    <thead thead>
+      <tr>
+        <th>Request Type</th>
+        <th>Initiator</th>
+        <th>Initiator’s Email Address</th>
+        <th>Date Initiated</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody tbody>
+      @if (loadingData()) {
+        @for (i of [0, 1, 2]; track $index) {
+          <tr>
+            @for (item of [1, 2, 3, 4, 5]; track $index) {
+              <td>
+                <ngx-skeleton-loader
+                  animation="progress"
+                  [theme]="{ 'border-radius': '4px', height: '20px', margin: '0' }"
+                ></ngx-skeleton-loader>
+              </td>
+            }
+          </tr>
+        }
+      } @else if (data && data.length > 0) {
+        @for (request of data; track $index) {
+          <tr>
+            <td>{{ request.approvalRequestType }}</td>
+            <td>{{ request.requesterFullName }}</td>
+            <td>{{ request.requesterEmail }}</td>
+            <td>{{ request.createdAt | date: 'dd MMM, yyyy, hh:mm a' }}</td>
+
+            <td class="flex">
+              <button (click)="viewUserDetails(request.id)" class="cursor-pointer">
+                <mat-icon
+                  class="theme-fill"
+                  svgIcon="eye"
+                  style="width: 16px; height: 16px"
+                ></mat-icon>
+              </button>
+              <button 
+                appFeatureDisplay [featureDisplay]="[permissions.MANAGE_APPROVAL_REQUEST]" featureDisplayMode="ANY"
+                class="cursor-pointer !inline-block"
+                [matMenuTriggerFor]="menu">
+                <mat-icon
+                  class="theme-fill"
+                  svgIcon="more"
+                  style="width: 16px; height: 16px; margin-left: 5px"
+                ></mat-icon>
+              </button>
+            </td>
+
+            <mat-menu #menu="matMenu" yPosition="below" xPosition="before">
+              <div class="flex flex-col">
+                <button
+                  (click)="approve(request.id)"
+                  mat-menu-item
+                  class="text-left text-color-text !border-b !border-input-border py-2 px-4"
+                >
+                  <span class="font-primary text-sm">Approve</span>
+                </button>
+                <button
+                  (click)="openDeclineDialog(request.id)"
+                  mat-menu-item
+                  class="text-left !text-danger py-2 px-4"
+                >
+                  <span class="font-primary text-sm">Decline</span>
+                </button>
+              </div>
+            </mat-menu>
+          </tr>
+        }
+      } @else {
+        <tr>
+          <td colspan="6">
+            <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </app-custom-table>
+
+  <div>
+    <app-pagination
+      [element]="element"
+      [start]="start"
+      [end]="end"
+      [total]="total"
+      [pageSize]="pageSize"
+      [currentPage]="page + 1"
+      (changePage)="pageChanged($event)"
+    ></app-pagination>
+  </div>
+</div>

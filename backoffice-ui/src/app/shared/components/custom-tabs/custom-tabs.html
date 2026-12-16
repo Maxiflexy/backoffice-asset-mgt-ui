@@ -1,0 +1,18 @@
+<div class="flex items-center justify-between flex-wrap gap-4">
+  <ul class="flex items-center gap-1 h-[48px] rounded-[10px] bg-primary/8 w-fit py-[6px] px-[12px]">
+    @for (tab of tabs; track $index) {
+      <li
+        (click)="selectTab(tab)"
+        [class.active]="tab.active"
+        class="cursor-pointer rounded-lg px-[12px] py-[6px] transition-all duration-300 text-color-text"
+      >
+        {{ tab.title }}
+      </li>
+    }
+  </ul>
+
+  <!-- Optional: content projected here (e.g. a filter-header) sits on the same row as the tab buttons. -->
+  <ng-content select="[tabs-extra]"></ng-content>
+</div>
+
+<ng-content> </ng-content>

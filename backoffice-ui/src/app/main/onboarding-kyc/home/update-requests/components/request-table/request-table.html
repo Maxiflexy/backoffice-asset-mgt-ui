@@ -1,0 +1,80 @@
+<app-custom-table>
+  <thead thead>
+    <tr>
+      <th>Customer’s Name</th>
+      <th>Previous Bank Name</th>
+      <th>Previous Account</th>
+      <th>Requested Bank Name</th>
+      <th>Requested Account</th>
+      <th>Status</th>
+      <th>Date of Request</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody tbody>
+    @if (loadingData()) {
+      @for (i of [0, 1, 2]; track $index) {
+        <tr>
+          @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track $index) {
+            <td>
+              <ngx-skeleton-loader
+                animation="progress"
+                [theme]="{ 'border-radius': '4px', height: '20px', margin: '0' }"
+              ></ngx-skeleton-loader>
+            </td>
+          }
+        </tr>
+      }
+    } @else if (data && data.length > 0) {
+      @for (bankInfo of data; track $index) {
+        <tr>
+          <td>{{ bankInfo.customerFullName }}</td>
+          <td>{{ bankInfo.existingData.bankName || '----' }}</td>
+          <td>{{ bankInfo.existingData.accountNumber || '----' }}</td>
+          <td>{{ bankInfo.requestedData.bankName || '----' }}</td>
+          <td>{{ bankInfo.requestedData.accountNumber || '----' }}</td>
+          <td>
+            <span
+              class="status"
+              [class.pending]="bankInfo.status === 'PENDING'"
+              [class.success]="bankInfo.status === 'APPROVED'"
+              [class.fail]="bankInfo.status === 'DECLINED'"
+            >
+              <span></span>
+              {{ bankInfo.status | titlecase }}
+            </span>
+          </td>
+          <td>{{ (bankInfo.createdAt | mdate: 'YYYY-MM-DD, h:mm a') || '----' }}</td>
+          <td class="flex">
+            <button (click)="viewMoreInfo(bankInfo)" class="cursor-pointer">
+              <mat-icon
+                class="theme-fill"
+                svgIcon="eye"
+                style="width: 16px; height: 16px"
+              ></mat-icon>
+            </button>
+          </td>
+        </tr>
+      }
+    } @else {
+      <tr>
+        <td colspan="8">
+          <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+        </td>
+      </tr>
+    }
+  </tbody>
+</app-custom-table>
+<div>
+  @if (data && data.length > 0) {
+    <app-pagination
+      [element]="element"
+      [start]="start"
+      [end]="end"
+      [total]="total"
+      [pageSize]="pageSize"
+      [currentPage]="page + 1"
+      (changePage)="pageChanged($event)"
+    ></app-pagination>
+  }
+</div>

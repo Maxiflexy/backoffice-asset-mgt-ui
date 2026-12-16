@@ -1,0 +1,70 @@
+<div class="mt-8 bg-primary/8 card" animate.enter="slide-in-left">
+  <div class="flex items-center justify-between gap-4 flex-wrap">
+    <div>
+      <h5 class="!mb-1 !text-base">Customer Limits</h5>
+      <p class="!text-sm mt-1">Limit amounts configured for this customer.</p>
+    </div>
+
+    @if (!editMode() && !loading()) {
+      <app-custom-button
+        icon="edit"
+        text="Edit limits"
+        extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[35px]"
+        (btnClicked)="enterEditMode()"
+      ></app-custom-button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4">
+      @for (item of [1, 2, 3]; track $index) {
+        <ngx-skeleton-loader
+          animation="progress"
+          [theme]="{ 'border-radius': '4px', height: '50px', margin: '0' }"
+        ></ngx-skeleton-loader>
+      }
+    </div>
+  } @else if (editMode()) {
+    <form [formGroup]="form" class="mt-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        @for (limit of limits(); track limit.limitActivity) {
+          <div>
+            <label>{{ formatActivity(limit.limitActivity) | titlecase }}</label>
+            <app-custom-input
+              type="number"
+              [placeholder]="'Enter ' + (formatActivity(limit.limitActivity) | lowercase)"
+              [control]="getControl(limit.limitActivity)"
+            ></app-custom-input>
+          </div>
+        }
+      </div>
+
+      <div class="flex gap-3 mt-6">
+        <app-custom-button
+          text="Save"
+          extraStyles="!h-[38px] !w-[120px]"
+          [disabled]="form.invalid || saving()"
+          [loading]="saving()"
+          (btnClicked)="save()"
+        ></app-custom-button>
+        <app-custom-button
+          text="Cancel"
+          extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[38px] !w-[120px]"
+          [disabled]="saving()"
+          (btnClicked)="cancelEdit()"
+        ></app-custom-button>
+      </div>
+    </form>
+  } @else {
+    <div class="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4">
+      @for (limit of limits(); track limit.limitActivity) {
+        <div>
+          <p class="!text-xs">{{ formatActivity(limit.limitActivity) | titlecase }}</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">
+            {{ limit.limitAmount | currency:'NGN':'symbol-narrow':'1.0-0' }}
+          </p>
+        </div>
+      }
+    </div>
+  }
+</div>

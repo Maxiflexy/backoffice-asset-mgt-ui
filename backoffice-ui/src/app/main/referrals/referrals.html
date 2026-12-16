@@ -1,0 +1,87 @@
+<div class="mt-8 bg-table-bg card" animate.enter="slide-in-left">
+  <app-filter-header
+    searchPlaceholder="Search name, email, and customer..."
+    [selectOptions]="selectOptions"
+    (filterTransaction)="getTableDataByFilters($event)"
+    (newItemEvent)="handleFilterByName($event)"
+    (fileSelected)="handleFileSelect()"
+    [isAdvFilter]="true"
+    [isExportable]="true"
+    [dateRequired]="false"
+    [filterRequired]="true"
+  >
+  </app-filter-header>
+
+  <app-custom-table>
+    <thead thead>
+      <tr>
+        <th>Referrer's Name</th>
+        <th>Referrer's Code</th>
+        <th>Referred Customer</th>
+        <th>Referred Onboarding date</th>
+        <th>Referred Purchase</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody tbody>
+      @if (loadingData()) {
+        @for (i of [0, 1, 2]; track $index) {
+          <tr>
+            @for (item of [1, 2, 3, 4, 5, 6]; track $index) {
+              <td>
+                <ngx-skeleton-loader
+                  animation="progress"
+                  [theme]="{ 'border-radius': '4px', height: '20px', margin: '0' }"
+                ></ngx-skeleton-loader>
+              </td>
+            }
+          </tr>
+        }
+      } @else if (data && data.length > 0) {
+        @for (referral of data; track $index) {
+          <tr>
+            <td>
+              {{ (referral.referrerFirstName || '') + ' ' + (referral.referrerLastName || '') | titlecase }}
+            </td>
+            <td>{{ referral.referrerCode || '--' }}</td>
+            <td>
+              {{ (referral.referredFirstName || '') + ' ' + (referral.referredLastName || '') | titlecase }}
+            </td>
+            <td>
+              {{ (referral.referredOnboardingDate | mdate: 'DD MMM, YYYY, h:mm a') || '--' }}
+            </td>
+            <td>
+              <span class="status" [class.success]="referral.referredPurchase" [class.fail]="!referral.referredPurchase">
+                <span></span>
+                {{ referral.referredPurchase ? 'Yes' : 'No' }}
+              </span>
+            </td>
+            <td class="flex">
+              <button (click)="viewDetails(referral)" class="cursor-pointer">
+                <mat-icon class="theme-fill" svgIcon="eye" style="width: 16px; height: 16px"></mat-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      } @else {
+        <tr>
+          <td colspan="6">
+            <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </app-custom-table>
+
+  @if (data && data.length > 0) {
+    <app-pagination
+      [element]="element"
+      [start]="start"
+      [end]="end"
+      [total]="total"
+      [pageSize]="pageSize"
+      [currentPage]="page + 1"
+      (changePage)="pageChanged($event)"
+    ></app-pagination>
+  }
+</div>

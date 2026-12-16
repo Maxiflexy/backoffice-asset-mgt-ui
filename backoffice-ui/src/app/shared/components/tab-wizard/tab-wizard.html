@@ -1,0 +1,21 @@
+<div class="flex items-center gap-3 max-[450px]:flex-col max-[450px]:items-start">
+  <div
+    class="flex gap-2 bg-transparent p-[5px] rounded-md flex-1 max-w-full flex-nowrap overflow-x-scroll hide-scrollbar"
+  >
+    @for (item of items; track $index) {
+      @if (item?.show) {
+        <button
+          class="py-2 px-4 rounded-full border border-[#8F8C89] text-sm font-normal text-[#6A6866] hover:border-gray hover:bg-gray hover:text-white text-nowrap cursor-pointer transition-all duration-500"
+          [ngClass]="tabStyles"
+          [routerLink]="item.route"
+          [queryParamsHandling]="'preserve'"
+        routerLinkActive="active-tab"
+      >
+        {{ item.name }}
+      </button>
+    }
+    }
+  </div>
+
+  <ng-content select="[button]"></ng-content>
+</div>

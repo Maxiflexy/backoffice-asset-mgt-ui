@@ -1,0 +1,82 @@
+<div class="flex items-center justify-between flex-wrap gap-4">
+  <app-custom-back-button
+    [data]="['Product Categories', category?.displayName || '']"
+  ></app-custom-back-button>
+
+  @if (!categoryStore.loading() && category) {
+    <div class="flex items-center gap-4">
+      <app-custom-button
+        icon="edit"
+        text="Edit category"
+        extraStyles="!h-[35px] !text-xs"
+        (btnClicked)="editCategory()"
+      ></app-custom-button>
+    </div>
+  }
+</div>
+
+@if (categoryStore.loading() && !category) {
+  <div class="mt-8 flex flex-col gap-6">
+    @for (i of [0, 1]; track i) {
+      <div class="bg-primary/8 card">
+        <ngx-skeleton-loader
+          animation="progress"
+          [theme]="{ 'border-radius': '4px', height: '80px', margin: '0' }"
+        ></ngx-skeleton-loader>
+      </div>
+    }
+  </div>
+} @else if (category) {
+  <div class="mt-8 flex flex-col gap-6">
+    <!-- Header -->
+    <div class="bg-primary/8 card">
+      <div class="flex items-center gap-4">
+              <mat-icon svgIcon="bank" style="width: 48px; height: 48px;"></mat-icon>
+
+
+        <h5 class="!text-sm !font-semibold">{{ category.displayName }}</h5>
+      </div>
+
+      <div class="bg-primary/7 card grid grid-cols-2 gap-x-6 gap-y-5 mt-6">
+        <div>
+          <p class="!text-xs">Category Class</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">
+            {{ categoryClassLabels[category.categoryClass] || category.categoryClass }}
+          </p>
+        </div>
+        <div>
+          <p class="!text-xs text-label">Status</p>
+          <p
+            class="!text-xs !font-semibold mt-1 flex items-center gap-1.5 status"
+            [class.success]="category.enabled"
+            [class.danger]="!category.enabled"
+          >
+            <span></span>
+            {{ category.enabled ? 'Active' : 'Disabled' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Setup -->
+    <div class="bg-primary/8 card">
+      <h5 class="!text-sm !font-semibold mb-5">Setup</h5>
+      <div class="bg-primary/7 card grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-5">
+        <div>
+          <p class="!text-xs">Return Model</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">
+            {{ returnModelLabels[category.returnModel] || category.returnModel || '--' }}
+          </p>
+        </div>
+        <div>
+          <p class="!text-xs">CBA Accounting Rule ID</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">{{ category.cbaAccountingRuleId }}</p>
+        </div>
+        <div>
+          <p class="!text-xs">Currency</p>
+          <p class="!text-sm !font-semibold mt-1 !text-heading">{{ category.currency }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+}

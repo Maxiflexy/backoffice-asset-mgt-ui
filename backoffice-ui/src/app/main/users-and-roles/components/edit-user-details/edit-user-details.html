@@ -1,0 +1,62 @@
+<app-custom-modal heading="Edit user details">
+  <div body>
+    <div>
+      <form [formGroup]="form">
+        <div>
+          <label>First name</label>
+          <app-custom-input
+            placeholder="Enter first name"
+            [control]="getControl('firstName')"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label>Last name</label>
+          <app-custom-input
+            placeholder="Enter last name"
+            [control]="getControl('lastName')"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label>Email Address</label>
+          <app-custom-input
+            placeholder="Enter email address"
+            [control]="getControl('email')"
+            [readonly]="true"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label class="mb-2">Assign Role</label>
+          <app-custom-input
+            type="select"
+            placeholder="Select Role"
+            [control]="getControl('role')"
+            [selectOptions]="roles()"
+          ></app-custom-input>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div button class="flex gap-8 w-full justify-between">
+    <div class="flex-1">
+      <app-custom-button
+        text="Cancel"
+        extraStyles="outline"
+        mat-dialog-close
+      ></app-custom-button>
+    </div>
+
+    <div class="flex-1">
+      <app-custom-button
+        extraStyles="w-full"
+        text="Save Update"
+        [disabled]="form.invalid || !hasChanges() || userStore.updating()"
+        [loading]="userStore.updating()"
+        (btnClicked)="proceed()"
+      ></app-custom-button>
+    </div>
+  </div>
+</app-custom-modal>

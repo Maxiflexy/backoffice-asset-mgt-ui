@@ -1,0 +1,39 @@
+<app-custom-modal heading="Add support contacts">
+  <div body>
+    <div>
+      <form [formGroup]="form">
+        <div>
+          <label class="mb-2">Phone Number</label>
+          <app-custom-input
+            placeholder="+234902 123 8432"
+            [control]="getControl('phoneNumber')"
+          ></app-custom-input>
+        </div>
+
+        <div class="mt-4">
+          <label class="mb-2">Email Address</label>
+          <app-custom-input
+            placeholder="help@blackcodassetmgt.com"
+            [control]="getControl('email')"
+          ></app-custom-input>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div button class="flex gap-8 w-full justify-between">
+    <div class="flex-1">
+      <app-custom-button text="Cancel" extraStyles="outline" matDialogClose></app-custom-button>
+    </div>
+
+    <div class="flex-1">
+      <app-custom-button
+        extraStyles="w-full"
+        text="Save"
+        [loading]="supportSettingsStore.savingContact()"
+        [disabled]="supportSettingsStore.savingContact() || form.invalid"
+        (btnClicked)="proceed()"
+      ></app-custom-button>
+    </div>
+  </div>
+</app-custom-modal>

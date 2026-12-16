@@ -1,0 +1,65 @@
+@if (!readonly) {
+  <div class="flex items-center justify-end gap-3 flex-wrap">
+    <p class="!text-xs whitespace-nowrap">{{ selection().length }} User groups selected</p>
+    <app-custom-button
+      [text]="allSelected() ? 'Clear selection' : 'Select All User groups'"
+      width="auto"
+      [type]="'button'"
+      extraStyles="outline !h-[32px] !text-[11px] !px-4"
+      (btnClicked)="toggleAll()"
+    ></app-custom-button>
+  </div>
+}
+
+<app-custom-table>
+  <thead thead>
+    <tr>
+      @if (!readonly) {
+        <th class="!w-[40px]"></th>
+      }
+      <th>Group Name</th>
+      <th>Transaction Limit</th>
+      <th>Number of Customers</th>
+    </tr>
+  </thead>
+
+  <tbody tbody>
+    @if (loading) {
+      @for (item of [1, 2, 3]; track $index) {
+        <tr>
+          @if (!readonly) {
+            <td><ngx-skeleton-loader animation="progress" [theme]="skeletonTheme"></ngx-skeleton-loader></td>
+          }
+          <td><ngx-skeleton-loader animation="progress" [theme]="skeletonTheme"></ngx-skeleton-loader></td>
+          <td><ngx-skeleton-loader animation="progress" [theme]="skeletonTheme"></ngx-skeleton-loader></td>
+          <td><ngx-skeleton-loader animation="progress" [theme]="skeletonTheme"></ngx-skeleton-loader></td>
+        </tr>
+      }
+    } @else if (groups.length === 0) {
+      <tr>
+        <td [attr.colspan]="readonly ? 3 : 4">
+          <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+        </td>
+      </tr>
+    } @else {
+      @for (group of groups; track group.id) {
+        <tr>
+          @if (!readonly) {
+            <td class="!w-[40px]">
+              <input
+                type="checkbox"
+                class="h-4 w-4 accent-primary cursor-pointer"
+                [checked]="isSelected(group.id)"
+                (change)="toggleGroup(group.id, $event)"
+                [attr.aria-label]="'Select ' + group.name"
+              />
+            </td>
+          }
+          <td>{{ group.name }}</td>
+          <td>{{ group.transactionLimit | currency: 'NGN' : 'symbol-narrow' : '1.0-0' }}</td>
+          <td>{{ group.customerCount }}</td>
+        </tr>
+      }
+    }
+  </tbody>
+</app-custom-table>

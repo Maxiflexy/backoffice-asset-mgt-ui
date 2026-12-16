@@ -1,0 +1,107 @@
+<div class="mt-8 bg-table-bg card" animate.enter="slide-in-left">
+  <app-filter-header
+    searchPlaceholder=""
+    [selectOptions]="selectOptions"
+    (newItemEvent)="handleFilterByName($event)"
+    (filterSelected)="handleFilterSelected($event)"
+    [isAdvFilter]="false"
+    [isExportable]="false"
+    [dateRequired]="false"
+    [isFilterable]="false"
+  >
+  </app-filter-header>
+
+  <app-custom-table>
+    <thead thead>
+      <tr>
+        <th>Category Name</th>
+        <th>Category Class</th>
+        <th>Currency</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody tbody>
+      @if (loadingData()) {
+        @for (i of [0, 1, 2]; track $index) {
+        <tr>
+          <td colspan="5">
+            <ngx-skeleton-loader
+              animation="progress"
+              [theme]="{
+                'border-radius': '4px',
+                height: '50px',
+                margin: '0',
+                width: '100%',
+                'background-color': 'var(--background)',
+              }"
+            ></ngx-skeleton-loader>
+          </td>
+        </tr>
+        }
+      } @else if (data && data.length > 0) {
+        @for (category of data; track $index) {
+          <tr>
+            <td>{{ category.displayName }}</td>
+            <td>{{ categoryClassLabels[category.categoryClass] || category.categoryClass }}</td>
+            <td>{{ category.currency }}</td>
+            <td>
+              <span class="status" [class]="category.enabled ? 'success' : 'fail'">
+                <span></span>
+                {{ category.enabled ? 'Active' : 'Disabled' }}
+              </span>
+            </td>
+
+            <td class="flex">
+              <button (click)="viewCategory(category)" class="cursor-pointer">
+                <mat-icon
+                  class="theme-fill"
+                  svgIcon="eye"
+                  style="width: 16px; height: 16px"
+                ></mat-icon>
+              </button>
+              <button [matMenuTriggerFor]="menu" class="cursor-pointer">
+                <mat-icon
+                  class="theme-fill"
+                  svgIcon="more"
+                  style="width: 16px; height: 16px; margin-left: 5px"
+                ></mat-icon>
+              </button>
+
+              <mat-menu #menu="matMenu" yPosition="below" xPosition="before">
+                <button
+                  (click)="editCategory(category)"
+                  mat-menu-item
+                  class="text-left text-color-text py-2 px-4"
+                >
+                  <span class="font-primary text-sm">Edit category</span>
+                </button>
+              </mat-menu>
+            </td>
+          </tr>
+        }
+      } @else {
+        <tr>
+          <td colspan="5">
+            <app-custom-empty-state [obj]="emptyState"></app-custom-empty-state>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </app-custom-table>
+
+  @if (data && data.length > 0) {
+    <div>
+      <app-pagination
+        [element]="element"
+        [start]="start"
+        [end]="end"
+        [total]="total"
+        [pageSize]="pageSize"
+        [currentPage]="page + 1"
+        (changePage)="pageChanged($event)"
+      ></app-pagination>
+    </div>
+  }
+</div>

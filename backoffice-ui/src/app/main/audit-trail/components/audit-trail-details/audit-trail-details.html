@@ -1,0 +1,149 @@
+<app-custom-modal heading="Audit trail details">
+  <div body>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Actor’s Username</p>
+      <p class="!text-sm !text-sidebar-text">{{ audit.actor }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Actor’s Full Name</p>
+      <p class="!text-sm !text-sidebar-text">{{audit.actorFullName || '--'}}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Action</p>
+      <p class="!text-sm !text-sidebar-text">{{(audit.action | removeUnderscore | titlecase) || '--'}}</p>
+    </div>
+    
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Action Date</p>
+      <p class="!text-sm !text-sidebar-text">{{(audit.createdAt | mdate : "YYYY-MM-DD" ) + " | " + (audit.createdAt | mdate : "h:mm a") || '--'}}</p>
+    </div>
+
+    <!-- Initial State -->
+    @if (parsedInitialState.type === 'empty' || parsedInitialState.type === 'string') {
+      <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+        <p class="!text-xs">Initial State</p>
+        <p class="!text-sm !text-sidebar-text">{{ parsedInitialState.value }}</p>
+      </div>
+    } @else if (parsedInitialState.type === 'array') {
+      <div class="border-b !border-subheading py-[14px]">
+        <div class="flex items-center justify-between mb-2">
+          <p class="!text-xs">Initial State</p>
+        </div>
+        @if (parsedInitialState.isPrimitiveArray) {
+          <div class="bg-input-bg border border-input-border rounded-[10px] p-3 flex flex-wrap gap-1.5">
+            @for (item of parsedInitialState.value; track $index) {
+              <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs bg-primary/10 text-primary font-medium">
+                {{ formatValue(item) }}
+              </span>
+            }
+          </div>
+        } @else {
+          <div class="flex flex-col gap-2">
+            @for (entry of parsedInitialState.value; track $index) {
+              <div class="bg-input-bg border border-input-border rounded-[10px] p-3 flex flex-col gap-1.5">
+                <span class="!text-[11px] font-semibold text-label">Item {{ $index + 1 }}</span>
+                @if (isObject(entry)) {
+                  @for (item of entry | keyvalue; track item.key) {
+                    <div class="flex items-start justify-between gap-4 !text-xs py-0.5 border-b border-input-border/30 last:border-b-0">
+                      <span class="text-label font-medium shrink-0">{{ formatLabel(item.key) }}</span>
+                      <span class="!text-sidebar-text font-semibold text-right break-all">
+                        {{ isObject(item.value) || isArray(item.value) ? formatJson(item.value) : formatValue(item.value) }}
+                      </span>
+                    </div>
+                  }
+                } @else {
+                  <span class="!text-sidebar-text font-semibold !text-xs">{{ formatValue(entry) }}</span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    } @else if (parsedInitialState.type === 'object') {
+      <div class="border-b !border-subheading py-[14px]">
+        <div class="flex items-center justify-between mb-2">
+          <p class="!text-xs">Initial State</p>
+        </div>
+        <div class="bg-input-bg border border-input-border rounded-[10px] p-3 flex flex-col gap-2">
+          @for (item of parsedInitialState.value | keyvalue; track item.key) {
+            <div class="flex items-start justify-between gap-4 !text-xs py-1 border-b border-input-border/50 last:border-b-0">
+              <span class="text-label font-medium shrink-0">{{ formatLabel(item.key) }}</span>
+              <span class="!text-sidebar-text font-semibold text-right break-all">
+                {{ isObject(item.value) || isArray(item.value) ? formatJson(item.value) : formatValue(item.value) }}
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Final State -->
+    @if (parsedFinalState.type === 'empty' || parsedFinalState.type === 'string') {
+      <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+        <p class="!text-xs">Final State</p>
+        <p class="!text-sm !text-sidebar-text">{{ parsedFinalState.value }}</p>
+      </div>
+    } @else if (parsedFinalState.type === 'array') {
+      <div class="border-b !border-subheading py-[14px]">
+        <div class="flex items-center justify-between mb-2">
+          <p class="!text-xs">Final State</p>
+        </div>
+        @if (parsedFinalState.isPrimitiveArray) {
+          <div class="bg-input-bg border border-input-border rounded-[10px] p-3 flex flex-wrap gap-1.5">
+            @for (item of parsedFinalState.value; track $index) {
+              <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs bg-primary/10 text-primary font-medium">
+                {{ formatValue(item) }}
+              </span>
+            }
+          </div>
+        } @else {
+          <div class="flex flex-col gap-2">
+            @for (entry of parsedFinalState.value; track $index) {
+              <div class="bg-input-bg border border-input-border rounded-[10px] p-3 flex flex-col gap-1.5">
+                <span class="!text-[11px] font-semibold text-label">Item {{ $index + 1 }}</span>
+                @if (isObject(entry)) {
+                  @for (item of entry | keyvalue; track item.key) {
+                    <div class="flex items-start justify-between gap-4 !text-xs py-0.5 border-b border-input-border/30 last:border-b-0">
+                      <span class="text-label font-medium shrink-0">{{ formatLabel(item.key) }}</span>
+                      <span class="!text-sidebar-text font-semibold text-right break-all">
+                        {{ isObject(item.value) || isArray(item.value) ? formatJson(item.value) : formatValue(item.value) }}
+                      </span>
+                    </div>
+                  }
+                } @else {
+                  <span class="!text-sidebar-text font-semibold !text-xs">{{ formatValue(entry) }}</span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    } @else if (parsedFinalState.type === 'object') {
+      <div class="border-b !border-subheading py-[14px]">
+        <div class="flex items-center justify-between mb-2">
+          <p class="!text-xs">Final State</p>
+        </div>
+        <div class="bg-input-bg border border-input-border rounded-[10px] p-3 flex flex-col gap-2">
+          @for (item of parsedFinalState.value | keyvalue; track item.key) {
+            <div class="flex items-start justify-between gap-4 !text-xs py-1 border-b border-input-border/50 last:border-b-0">
+              <span class="text-label font-medium shrink-0">{{ formatLabel(item.key) }}</span>
+              <span class="!text-sidebar-text font-semibold text-right break-all">
+                {{ isObject(item.value) || isArray(item.value) ? formatJson(item.value) : formatValue(item.value) }}
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+  </div>
+  <div button class="w-full">
+    <app-custom-button
+      text="Close"
+      extraStyles="outline w-full "
+      matDialogClose
+    ></app-custom-button>
+  </div>
+</app-custom-modal>

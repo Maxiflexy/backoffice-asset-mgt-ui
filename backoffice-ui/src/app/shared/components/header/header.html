@@ -1,0 +1,53 @@
+<mat-toolbar class="!h-[80px] !bg-background py-5 !px-8 border-b border-main-border">
+  @if (mode === 'over') {
+  <button class="pt-2 me-6" mat-icon-button (click)="sideNavToggle()">
+    @if (!opened) {
+    <mat-icon class="!text-sidebar-text"> menu </mat-icon>
+    }
+    @if (opened) {
+    <mat-icon class="!text-sidebar-text"> close </mat-icon>
+    }
+  </button>
+  }
+
+  <div class="flex justify-end sm:justify-between w-full items-center">
+    <h1 class="!text-[24px] text-sidebar-text !font-semibold hidden sm:block">
+      {{ pageTitle }}
+    </h1>
+
+    <div class="flex items-center gap-6">
+      <button>
+        <mat-icon class="theme-fill" svgIcon="calendar"></mat-icon>
+      </button>
+
+      <button>
+        <mat-icon class="theme-stroke" svgIcon="bell"></mat-icon>
+      </button>
+
+      <div class="flex gap-4 items-center bg-primary/8 py-3 px-4 rounded-[12px]">
+        <ngx-avatars [name]="'MG'" size="30" [round]="false" bgColor="#f6f8fa" [cornerRadius]="8"
+          [style]="{ fontSize: '14px' }" fgColor="#000000">
+        </ngx-avatars>
+
+        <div class="flex items-center gap-4">
+          <div>
+            <p class="font-semibold text-sidebar-text text-sm w-[100px] truncate">
+              {{ displayName() }}
+            </p>
+          </div>
+          <button [matMenuTriggerFor]="menu">
+            <mat-icon class="theme-stroke" svgIcon="arrow-down" style="width: 15px; height: 15px"></mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <mat-menu class="!mt-4" #menu="matMenu" yPosition="below">
+        <a mat-menu-item (click)="logout()">
+          <span class="font-primary flex justify-center text-sm text-sidebar-text">
+            <mat-icon class="theme-fill" svgIcon="logout"></mat-icon>
+            Logout</span>
+        </a>
+      </mat-menu>
+    </div>
+  </div>
+</mat-toolbar>

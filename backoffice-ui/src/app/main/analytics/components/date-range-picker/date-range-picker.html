@@ -1,0 +1,90 @@
+<div class="date-picker-wrap" (mouseleave)="onCalendarLeave()">
+  <div class="calendars-row">
+
+    <!-- Prev arrow -->
+    <button class="nav-btn" (click)="prevMonth()" type="button">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+
+    <!-- Left calendar -->
+    <div class="calendar">
+      <div class="month-label">{{ leftMonthLabel() }}</div>
+      <div class="day-headers">
+        @for (h of DAY_HEADERS; track h) {
+          <span class="day-hdr">{{ h }}</span>
+        }
+      </div>
+      @for (week of leftWeeks(); track $index) {
+        <div class="week-row">
+          @for (day of week; track $index) {
+            <div
+              class="day-cell"
+              [class.other-month]="!day.isCurrentMonth"
+              [class.disabled]="isDisabled(day.date)"
+              [class.selected]="isStart(day.date) || isEnd(day.date)"
+              [class.hover-end]="isHoverEnd(day.date)"
+              [class.in-range]="isInRange(day.date)"
+              [class.range-start]="isStart(day.date) && (isEnd(day.date) ? false : true)"
+              [class.range-end]="isEnd(day.date)"
+              [class.today]="day.isToday && !isStart(day.date) && !isEnd(day.date)"
+              (click)="selectDate(day.date)"
+              (mouseenter)="onDayHover(day.date)"
+            >
+              <span class="day-num">{{ day.dayNum }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Right calendar -->
+    <div class="calendar">
+      <div class="month-label">{{ rightMonthLabel() }}</div>
+      <div class="day-headers">
+        @for (h of DAY_HEADERS; track h) {
+          <span class="day-hdr">{{ h }}</span>
+        }
+      </div>
+      @for (week of rightWeeks(); track $index) {
+        <div class="week-row">
+          @for (day of week; track $index) {
+            <div
+              class="day-cell"
+              [class.other-month]="!day.isCurrentMonth"
+              [class.disabled]="isDisabled(day.date)"
+              [class.selected]="isStart(day.date) || isEnd(day.date)"
+              [class.hover-end]="isHoverEnd(day.date)"
+              [class.in-range]="isInRange(day.date)"
+              [class.range-start]="isStart(day.date) && (isEnd(day.date) ? false : true)"
+              [class.range-end]="isEnd(day.date)"
+              [class.today]="day.isToday && !isStart(day.date) && !isEnd(day.date)"
+              (click)="selectDate(day.date)"
+              (mouseenter)="onDayHover(day.date)"
+            >
+              <span class="day-num">{{ day.dayNum }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Next arrow -->
+    <button class="nav-btn" (click)="nextMonth()" type="button" [disabled]="!canGoNext()">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+
+  </div>
+
+  <div class="picker-footer">
+    <app-custom-button
+      text="Cancel"
+      [extraStyles]="'!bg-transparent border border-[var(--main-border)] !text-[var(--heading)]'"
+      (btnClicked)="cancel()"
+    ></app-custom-button>
+    <app-custom-button
+      text="Apply"
+      [disabled]="!canApply()"
+      (btnClicked)="apply()"
+    ></app-custom-button>
+  </div>
+</div>

@@ -1,0 +1,101 @@
+<app-custom-modal heading="Bank Update details">
+  <div body>
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Request ID</p>
+      <p class="!text-sm !text-sidebar-text">{{ bankInfo.id }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs text-nowrap">Customer ID</p>
+      <p class="!text-sm !text-sidebar-text text-right">
+        {{ bankInfo.customerUserId }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Customer Name</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ bankInfo.customerFullName }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Customer Email</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ bankInfo.customerEmail }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Previous Bank Name</p>
+      <p class="!text-sm !text-sidebar-text">{{ bankInfo.existingData.bankName }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Previous Account Number</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ bankInfo.existingData.accountNumber }}
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Requested Bank Name</p>
+      <p class="!text-sm !text-sidebar-text">{{ bankInfo.requestedData.bankName }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Requested Account Number</p>
+      <p class="!text-sm !text-sidebar-text">{{ bankInfo.requestedData.accountNumber }}</p>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Status</p>
+      <span
+        class="status"
+        [class.pending]="bankInfo.status === 'PENDING'"
+        [class.success]="bankInfo.status === 'APPROVED'"
+        [class.fail]="bankInfo.status === 'DECLINED'"
+      >
+        <span></span>
+        {{ bankInfo.status | titlecase }}
+      </span>
+    </div>
+
+    <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+      <p class="!text-xs">Requested Date</p>
+      <p class="!text-sm !text-sidebar-text">
+        {{ bankInfo.createdAt | mdate: 'YYYY-MM-DD, h:mm a' }}
+      </p>
+    </div>
+
+    @if (bankInfo.status === 'DECLINED') {
+      <div class="flex items-center justify-between !text-sm border-b !border-subheading py-[14px]">
+        <p class="!text-xs">Comment</p>
+        <p class="!text-sm !text-sidebar-text">{{ bankInfo.comment }}</p>
+      </div>
+    }
+  </div>
+  @if (bankInfo.status === 'PENDING') {
+    <div button class="flex gap-8 w-full justify-between">
+      <div class="flex-1">
+        <app-custom-button
+          text="Decline"
+          extraStyles="outline"
+          [loading]="customerStore.toggling() && !request().approved"
+          [disabled]="customerStore.toggling()"
+          (btnClicked)="decline()"
+        ></app-custom-button>
+      </div>
+
+      <div class="flex-1">
+        <app-custom-button
+          extraStyles="w-full"
+          text="Approve"
+          [loading]="customerStore.toggling() && request().approved"
+          [disabled]="customerStore.toggling()"
+          (btnClicked)="approve()"
+        ></app-custom-button>
+      </div>
+    </div>
+  }
+</app-custom-modal>

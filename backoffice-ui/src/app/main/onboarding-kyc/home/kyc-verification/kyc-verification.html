@@ -1,0 +1,42 @@
+<div class="mt-8" animate.enter="slide-in-left">
+  <div class="bg-primary/8 card">
+    <h5 class="!text-sm !font-semibold mb-4">Legend</h5>
+
+    <div class="bg-primary/7 card flex flex-wrap items-center gap-x-2 gap-y-3">
+      @for (checkpoint of checkpoints; track checkpoint.label) {
+        <h4 class="!text-xs !font-medium flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full shrink-0" [style.background]="checkpoint.color"></span>
+          {{ checkpoint.label }}
+        </h4>
+        @if (!$last) {
+          <mat-icon style="width: 14px; height: 14px; font-size: 14px;" class="theme-fill rotate-[270deg]" svgIcon="arrow-down"></mat-icon>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="mt-6 bg-table-bg card" animate.enter="slide-in-left">
+    <app-custom-tabs>
+      <div tabs-extra>
+        <app-filter-header
+          searchPlaceholder="Search name, email, and customer ID"
+          [selectOptions]="selectOptions"
+          (newItemEvent)="handleFilterByName($event)"
+          [isExportable]="false"
+          [isFilterable]="false"
+        >
+        </app-filter-header>
+      </div>
+
+      <app-custom-tab title="Pending">
+        <app-kyc-status-table [status]="pendingStatus" [searchTerm]="searchTerm()"></app-kyc-status-table>
+      </app-custom-tab>
+      <app-custom-tab title="Approved">
+        <app-kyc-status-table [status]="approvedStatus" [searchTerm]="searchTerm()"></app-kyc-status-table>
+      </app-custom-tab>
+      <app-custom-tab title="Declined">
+        <app-kyc-status-table [status]="rejectedStatus" [searchTerm]="searchTerm()"></app-kyc-status-table>
+      </app-custom-tab>
+    </app-custom-tabs>
+  </div>
+</div>

@@ -1,0 +1,196 @@
+.date-picker-wrap {
+  background: var(--modal-bg);
+  border-radius: 14px;
+  padding: 24px 20px 20px;
+
+  .calendars-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  // Outer navigation arrows
+  .nav-btn {
+    flex-shrink: 0;
+    margin-top: 2px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--main-border);
+    background: var(--secondary);
+    color: var(--heading);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+
+    &:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+
+      &:hover {
+        background: var(--secondary);
+        border-color: var(--main-border);
+        color: var(--heading);
+      }
+    }
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      line-height: 18px;
+    }
+  }
+
+  // Individual calendar grid
+  .calendar {
+    flex: 1;
+    min-width: 0;
+
+    .month-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--heading);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .day-headers {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-bottom: 2px;
+
+      .day-hdr {
+        text-align: center;
+        font-size: 11px;
+        color: var(--label);
+        font-weight: 500;
+        padding: 4px 0;
+      }
+    }
+
+    .week-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+
+      .day-cell {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        cursor: pointer;
+        background: transparent;
+        transition: background 0.1s;
+
+        .day-num {
+          width: 30px;
+          height: 30px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 50%;
+          font-size: 13px;
+          color: var(--value);
+          position: relative;
+          z-index: 1;
+          transition: background 0.15s, color 0.15s;
+        }
+
+        &.other-month .day-num {
+          color: var(--input-placeholder);
+          opacity: 0.5;
+        }
+
+        &.today .day-num {
+          border: 1.5px solid var(--primary);
+          color: var(--primary);
+        }
+
+        // Future dates: not selectable
+        &.disabled {
+          cursor: not-allowed;
+
+          .day-num {
+            color: var(--input-placeholder);
+            opacity: 0.4;
+          }
+
+          &.today .day-num {
+            color: var(--input-placeholder);
+            border-color: var(--input-placeholder);
+          }
+        }
+
+        // Start/end selected: gold circle
+        &.selected .day-num {
+          background: var(--primary);
+          color: #fff !important;
+          border: none;
+          font-weight: 600;
+        }
+
+        // Hover preview end: lighter gold circle
+        &.hover-end .day-num {
+          background: rgba(232, 171, 56, 0.4);
+          color: var(--heading);
+          border: none;
+        }
+
+        // In-range: subtle row-level background
+        &.in-range {
+          background: rgba(232, 171, 56, 0.1);
+
+          .day-num {
+            color: var(--value);
+          }
+        }
+
+        // Connect range: start has right half-bg, end has left half-bg
+        &.range-start {
+          background: linear-gradient(
+            to right,
+            transparent 50%,
+            rgba(232, 171, 56, 0.1) 50%
+          );
+        }
+
+        &.range-end {
+          background: linear-gradient(
+            to left,
+            transparent 50%,
+            rgba(232, 171, 56, 0.1) 50%
+          );
+        }
+
+        // Both start and end (single-day range)
+        &.range-start.range-end {
+          background: transparent;
+        }
+
+        // Hover on non-selected days
+        &:not(.selected):not(.hover-end):not(.disabled):hover .day-num {
+          background: rgba(232, 171, 56, 0.18);
+          color: var(--primary);
+        }
+      }
+    }
+  }
+
+  .picker-footer {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--main-border);
+  }
+}

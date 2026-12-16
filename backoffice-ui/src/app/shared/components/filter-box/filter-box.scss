@@ -1,0 +1,27 @@
+.filterDialog {
+  position: relative;
+
+  .mat-body {
+    padding: 15px 15px 5px 15px;
+    border-radius: 4px;
+    overflow-x: hidden;
+    max-width: fit-content;
+  }
+
+  .dialog-title .mat-dialog-title {
+    display: inline-block;
+    font-weight: 600;
+    // font-family: 'Montserrat', Helvetica, sans-serif;
+    margin: 0 0 10px;
+  }
+}
+
+::ng-deep .mat-menu-panel {
+  max-width: 350px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}

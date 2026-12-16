@@ -1,0 +1,24 @@
+<div class="mt-8 bg-table-bg card" animate.enter="slide-in-left">
+
+    <app-custom-tabs>
+      <div tabs-extra>
+        <app-filter-header
+          searchPlaceholder="Search name, email, and customer ID"
+          (newItemEvent)="handleFilterByName($event)"
+          [isExportable]="false"
+          [isFilterable]="false"
+        >
+        </app-filter-header>
+      </div>
+
+      <app-custom-tab title="Pending">
+        <app-request-table [status]="status.PENDING" [searchTerm]="searchTerm()"></app-request-table>
+      </app-custom-tab>
+      <app-custom-tab title="Approved">
+        <app-request-table [status]="status.APPROVED" [searchTerm]="searchTerm()"></app-request-table>
+      </app-custom-tab>
+      <app-custom-tab title="Declined">
+        <app-request-table [status]="status.DECLINED" [searchTerm]="searchTerm()"></app-request-table>
+      </app-custom-tab>
+    </app-custom-tabs>
+</div>

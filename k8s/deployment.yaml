@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backoffice-ui
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backoffice-ui
+  template:
+    metadata:
+      labels:
+        app: backoffice-ui
+    spec:
+      containers:
+        - name: backoffice-ui
+          image: backoffice-ui:latest
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: runtime-config
+              mountPath: /usr/share/nginx/html/config
+      volumes:
+        - name: runtime-config
+          configMap:
+            name: backoffice-ui-runtime-config

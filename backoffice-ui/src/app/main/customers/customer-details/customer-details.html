@@ -1,0 +1,133 @@
+<div animate.enter="slide-in-left">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <app-custom-back-button
+      [data]="['Customer Management', customer()?.name || '']"
+    ></app-custom-back-button>
+
+    @if (customer()) {
+      <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+        <app-custom-button
+          appFeatureDisplay [featureDisplay]="[permissions.MANAGE_CUSTOMER]" featureDisplayMode="ANY"
+          icon="warn"
+          [text]=" customer()?.status === 'ACTIVE' ? 'Disable customer' : 'Enable customer'"
+          extraStyles="!border !border-sidebar-text !text-sidebar-text !bg-transparent !h-[35px]"
+          (btnClicked)="toggleCustomerStatus()"
+        ></app-custom-button>
+        <app-custom-button
+          icon="export"
+          text="Download details"
+          extraStyles="!h-[35px]"
+          (btnClicked)="downloadDetails()"
+        ></app-custom-button>
+      </div>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="mt-8 bg-primary/8 card">
+      <ngx-skeleton-loader
+        animation="progress"
+        [theme]="{ 'border-radius': '4px', height: '120px', margin: '0' }"
+      ></ngx-skeleton-loader>
+    </div>
+  } @else if (customer(); as customer) {
+    <div class="mt-8 bg-primary/8 card">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+          <ngx-avatars
+            [name]="customer.name"
+            [src]="customer.photo"
+            [round]="false"
+            bgColor="#f6f8fa"
+            [cornerRadius]="8"
+            [style]="{ fontSize: '16px' }"
+            fgColor="#000000"
+          >
+          </ngx-avatars>
+
+          <div class="min-w-0">
+            <h5 class="!mb-1 truncate">{{ customer.name || '—' }}</h5>
+            @if (customer.email) {
+              <p class="!text-sm text-label truncate">{{ customer.email }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap shrink-0 self-start sm:self-auto">
+          <h5 class="!text-sm !font-normal py-1 px-4 rounded-[6px] border border-[#8F8C89]">
+            Group: <b>{{ customer.customerGroup || 'none' }}</b>
+          </h5>
+
+          <h5
+            appFeatureDisplay [featureDisplay]="[permissions.MANAGE_USER_GROUP]" featureDisplayMode="ANY"
+            (click)="assignGroup()"
+            class="!text-sm !text-primary !font-normal hover:underline cursor-pointer"
+          >
+            Assign user group <mat-icon style="height: 10px" svgIcon="arrow-right"></mat-icon>
+          </h5>
+        </div>
+      </div>
+
+      <div class="mt-8 bg-primary/7 card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Title</p>
+          <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="customer.title || '—'">{{ customer.title || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Firstname</p>
+          <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="customer.firstName || '—'">{{ customer.firstName || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Lastname</p>
+          <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="customer.lastName || '—'">{{ customer.lastName || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Phone number</p>
+          <p class="!text-[13px] !font-semibold !text-heading break-words" [title]="customer.phoneNumber || '—'">{{ customer.phoneNumber || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Gender</p>
+          <p class="!text-[13px] !font-semibold !text-heading">{{ customer.gender || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Date of birth</p>
+          <p class="!text-[13px] !font-semibold !text-heading break-words">{{ customer.dateOfBirth || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Customer code</p>
+          <p class="!text-[13px] !font-semibold !text-heading truncate" [matTooltip]="customer.customerCode">{{ customer.customerCode || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">BVN</p>
+          <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="(customer.bvn | mask) || '—'">{{ (customer.bvn | mask) || '—' }}</p>
+        </div>
+
+        <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">NIN</p>
+          <p class="!text-[13px] !font-semibold !text-heading truncate" [title]="(customer.nin | mask) || '—'">{{ (customer.nin | mask) || '—' }}</p>
+        </div>
+
+         <div class="min-w-0">
+          <p class="!mb-2 !font-light !text-sm">Status</p>
+          <p class="status" [class.success]="customer.status === customerStatus.ACTIVE"
+              [class.fail]="customer.status === customerStatus.DISABLED">
+                <span></span>
+                {{ customer.status | titlecase}}</p>
+        </div>
+      </div>
+    </div>
+
+    <app-customer-details-tabs></app-customer-details-tabs>
+  } @else {
+    <div class="mt-8 bg-primary/8 card">
+      <p class="!text-sm text-label">This customer could not be found.</p>
+    </div>
+  }
+</div>

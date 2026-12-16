@@ -1,0 +1,23 @@
+<div class="flex flex-col w-full justify-center align-center content-center items-center">
+  <div class="w-full">
+    <div class="grid input__wrapper place-content-center">
+      <ngx-otp-input [length]="otpLength" [status]="status" [mask]="mask" [autoFocus]="true" [charPattern]="regex"
+        (otpChange)="onOtpChange($event)" #otp></ngx-otp-input>
+    </div>
+
+    <p class="my-4 text-start">
+      <span class="font-light text-sm text-subheading"> {{timerValue > 0 ?  'OTP expires in'  : `Didn't receive the code?` }} </span>
+      <a class="font-bold text-subheading" role="button" (click)="resendOtp()" [style.pointer-events]="timerValue > 0 ? 'none' : 'auto'">
+        @if (timerValue > 0 ) {
+          <span>{{ timer$ | async | otpTimer }}</span>
+        }
+        @if (timerValue === 0) {
+        <span class="text-xs text-primary cursor-pointer underline" >Resend</span>
+        }
+      </a>
+    </p>
+
+
+
+  </div>
+</div>

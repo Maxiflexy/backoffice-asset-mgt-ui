@@ -1,0 +1,11 @@
+{
+  "baseUrl": "https://blackcod-backoffice-service.digicoreltds.com",
+  "appTimeout": 2000,
+  "clientName": "Blackcod",
+  "supportEmail": "help@blackcodassetmgt.com",
+  "socialLinkTwitter": "x.com/blackcodasset",
+  "socialLinkInstagram": "instagram.com/blackcod",
+  "socialLinkLinkedIn": "linkedin.com/blackcod",
+  "socialLinkFacebook": "facebook.com/blackcod",
+  "socialLinkWhatsApp": "wa.link/2349021238432"
+}

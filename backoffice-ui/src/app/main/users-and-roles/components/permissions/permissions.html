@@ -1,0 +1,16 @@
+<div class="w-full">
+  <h5>Permissions</h5>
+
+  <div class="p-2 border border-input-border rounded-xl mt-5">
+    @for (permission of permissionsData; track $index) {
+      <div>
+        <mat-checkbox
+          [checked]="isChecked(permission)"
+          (change)="onCheckboxChange(permission, $event.checked)"
+          [disabled]="disabled"
+          >{{ permission | removeUnderscore | titlecase }}</mat-checkbox
+        >
+      </div>
+    }
+  </div>
+</div>
